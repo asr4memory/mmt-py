@@ -2237,11 +2237,31 @@ msgstr "In MAXQDA auswerten"
 msgid "With timestamps for synchronization with the recording."
 msgstr "Mit Zeitmarken für die Synchronisation mit der Aufnahme."
 
-msgid "Import into Oral-History.Digital"
-msgstr "In Oral-History.Digital importieren"
+msgid "Export for Oral-History.Digital"
+msgstr "Export für Oral-History.Digital"
 
-msgid "Ready for import."
-msgstr "Importfertig."
+msgid ""
+"One row per segment with start time, speaker and text. The columns are "
+"separated by tabs, not commas, although the file extension is .csv, because "
+"Oral-History.Digital imports this form."
+msgstr ""
+"Eine Zeile pro Segment mit Startzeit, Sprecher und Text. Die Spalten sind "
+"durch Tabulatoren getrennt, nicht durch Kommas, obwohl die Dateiendung .csv "
+"lautet, weil Oral-History.Digital diese Form importiert."
+
+#, python-format
+msgid ""
+"Mark pauses of two seconds or longer, for example %(marker)s for a pause of "
+"three seconds"
+msgstr ""
+"Pausen ab zwei Sekunden markieren, zum Beispiel %(marker)s für eine Pause von "
+"drei Sekunden"
+
+msgid "Download CSV (tab-separated)"
+msgstr "CSV herunterladen (tabulatorgetrennt)"
+
+msgid "Example with pause markers:"
+msgstr "Beispiel mit Pausenmarkierungen:"
 
 msgid "Encode as TEI"
 msgstr "Als TEI auszeichnen"

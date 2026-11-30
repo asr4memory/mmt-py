@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable
+from functools import partial
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
@@ -25,6 +26,7 @@ from mmt.transcripts.exporters import (
     export_to_csv,
     export_to_entities,
     export_to_mmt,
+    export_to_ohd,
     export_to_pdf,
     export_to_srt,
     export_to_tei,
@@ -262,6 +264,20 @@ def export_srt(request: HttpRequest, pk: int) -> HttpResponse:
 @permission_required('transcripts.view_transcript')
 def export_csv(request: HttpRequest, pk: int) -> HttpResponse:
     return _export(request, pk, export_to_csv, 'csv', 'text/csv; charset=utf-8')
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_ohd(request: HttpRequest, pk: int) -> HttpResponse:
+    pause_markers = 'pause_markers' in request.GET
+    # Tab-separated, but named .csv, because Oral-History.Digital imports this form.
+    return _export(
+        request,
+        pk,
+        partial(export_to_ohd, pause_markers=pause_markers),
+        'csv',
+        'text/tab-separated-values; charset=utf-8',
+    )
 
 
 @require_GET
