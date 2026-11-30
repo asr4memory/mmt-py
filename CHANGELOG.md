@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026.11.30]
+
+- The export page for Oral-History.Digital offers a download of the transcript as a tab-separated file with the extension `.csv`, with one row per segment holding the start time, the speaker name and the text
+- The app dependencies are updated
+
 ## [2026.11.27]
 
 - The transcript detail page links to an export page that groups the export formats by use case, with one page per use case
