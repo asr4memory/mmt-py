@@ -1,9 +1,30 @@
 {% extends "transcripts/export/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Import into Oral-History.Digital" %} | {{ transcript.label }} | {{ block.super }}{% endblock %}
+{% block title %}{% translate "Export for Oral-History.Digital" %} | {{ transcript.label }} | {{ block.super }}{% endblock %}
 {% block export_content %}
-    <h1>{% translate "Import into Oral-History.Digital" %}</h1>
-    <p class="u-ll u-mt-small">{% translate "Ready for import." %}</p>
+    <h1>{% translate "Export for Oral-History.Digital" %}</h1>
     {% include "transcripts/export/_ai_generated_notice.html" %}
-    <p class="u-color-muted u-mt">{% translate "No format for this purpose is available yet." %}</p>
+    <form method="get"
+          action="{% url 'transcripts:export-ohd' transcript.id %}"
+          class="stack stack--small u-mt">
+        <p class="u-ll">
+            {% translate "One row per segment with start time, speaker and text. The columns are separated by tabs, not commas, although the file extension is .csv, because Oral-History.Digital imports this form." %}
+        </p>
+        <div class="stack stack--tiny">
+            <p class="u-font-small u-color-muted">{% translate "Example with pause markers:" %}</p>
+            {# The columns are separated by tab characters. #}
+            <pre class="file-sample">IN	SPEAKER	TRANSCRIPT
+00:00:00.000	Interviewer	Where did you grow up?
+00:00:03.480	Anna Weber	In a small village, &lt;p3&gt; near Kassel.
+00:00:11.920	Anna Weber	We moved to Berlin in 1961.</pre>
+        </div>
+        <label class="checkbox cluster">
+            <input type="checkbox" name="pause_markers" class="checkbox__input">
+            {# A literal in a template tag is not escaped, so the marker is written as entities. #}
+            <span>{% blocktranslate with marker="&lt;p3&gt;" %}Mark pauses of two seconds or longer, for example {{ marker }} for a pause of three seconds{% endblocktranslate %}</span>
+        </label>
+        <div>
+            <button type="submit" class="button button--primary">{% translate "Download CSV (tab-separated)" %}</button>
+        </div>
+    </form>
 {% endblock export_content %}

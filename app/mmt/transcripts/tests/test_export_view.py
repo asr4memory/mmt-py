@@ -135,6 +135,39 @@ def test_csv_export_is_a_table_download(client, alice, transcript):
     assert response.content.startswith(b'index,start,end,speaker,text\r\n')
 
 
+@pytest.fixture
+def transcript_with_a_pause(make_transcript, alice, export_content):
+    """The export transcript with a pause of 2.1 s before segment sg3."""
+    segment = export_content['segments'][2]
+    segment['start'], segment['end'] = 10.0, 11.0
+    segment['words'][0]['start'], segment['words'][0]['end'] = 10.0, 10.5
+    segment['words'][1]['start'], segment['words'][1]['end'] = 10.6, 11.0
+    return make_transcript(alice, export_content)
+
+
+@pytest.mark.parametrize(
+    ('query', 'filename', 'second_row_end'),
+    [
+        ('?pause_markers=on', 'test_transcript_speaker.csv', b'[redacted] <p2>\r\n'),
+        ('', 'test_transcript_speaker_nopause.csv', b'[redacted]\r\n'),
+    ],
+)
+def test_ohd_export_is_a_table_download_with_optional_pause_markers(
+    client, alice, transcript_with_a_pause, query, filename, second_row_end
+):
+    client.force_login(alice)
+
+    response = client.get(
+        f'/transcripts/{transcript_with_a_pause.pk}/export/ohd/{query}'
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'text/tab-separated-values; charset=utf-8'
+    assert response['Content-Disposition'] == f'attachment; filename="{filename}"'
+    second_row = response.content.split(b'\r\n')[2] + b'\r\n'
+    assert second_row.endswith(second_row_end)
+
+
 def test_tei_export_is_an_xml_download_describing_the_uploaded_file(
     client, alice, transcript
 ):

@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable
+from functools import partial
 
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
@@ -25,6 +26,7 @@ from mmt.transcripts.exporters import (
     export_to_csv,
     export_to_entities,
     export_to_mmt,
+    export_to_ohd,
     export_to_pdf,
     export_to_srt,
     export_to_tei,
@@ -207,6 +209,8 @@ def _export(
     export: Callable[[mmt_schema.Transcript], bytes],
     extension: str,
     content_type: str,
+    *,
+    filename_suffix: str = '',
 ) -> HttpResponse:
     """Shared body of the export views. A helper, never routed to directly."""
     user = request.user
@@ -217,19 +221,19 @@ def _export(
 
     response = HttpResponse(export(content), content_type=content_type)
     response['Content-Disposition'] = (
-        f'attachment; filename="{_export_filename(transcript, extension)}"'
+        f'attachment; filename="{_export_filename(transcript, extension, filename_suffix)}"'
     )
     return response
 
 
-def _export_filename(transcript: Transcript, extension: str) -> str:
+def _export_filename(transcript: Transcript, extension: str, suffix: str = '') -> str:
     try:
         stem = filename_safe(transcript.label)
     except ValueError:
         # A label of only punctuation leaves nothing to name the file after.
         stem = f'transcript_{transcript.pk}'
 
-    return f'{stem}.{extension}'
+    return f'{stem}{suffix}.{extension}'
 
 
 @require_GET
@@ -262,6 +266,23 @@ def export_srt(request: HttpRequest, pk: int) -> HttpResponse:
 @permission_required('transcripts.view_transcript')
 def export_csv(request: HttpRequest, pk: int) -> HttpResponse:
     return _export(request, pk, export_to_csv, 'csv', 'text/csv; charset=utf-8')
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_ohd(request: HttpRequest, pk: int) -> HttpResponse:
+    pause_markers = 'pause_markers' in request.GET
+    # The file names of the original tool, which writes both variants.
+    suffix = '_speaker' if pause_markers else '_speaker_nopause'
+    # Tab-separated, but named .csv as in the original tool.
+    return _export(
+        request,
+        pk,
+        partial(export_to_ohd, pause_markers=pause_markers),
+        'csv',
+        'text/tab-separated-values; charset=utf-8',
+        filename_suffix=suffix,
+    )
 
 
 @require_GET

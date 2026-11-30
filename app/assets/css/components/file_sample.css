@@ -1,0 +1,11 @@
+.file-sample {
+    background-color: var(--surface-card);
+    border: 1px solid var(--surface-rule-strong);
+    border-radius: var(--border-radius-m);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    margin: 0;
+    overflow-x: auto;
+    padding: 0.5rlh 0.75rlh;
+    tab-size: 4;
+}
