@@ -1,5 +1,6 @@
 from .csv_export import export_to_csv
 from .entities import export_to_entities
+from .excerpt import excerpt
 from .mmt import export_to_mmt
 from .ohd import export_to_ohd
 from .pdf import export_to_pdf
@@ -9,6 +10,7 @@ from .vtt import export_to_vtt
 from .whisperx import export_to_whisperx
 
 __all__ = [
+    'excerpt',
     'export_to_csv',
     'export_to_entities',
     'export_to_mmt',

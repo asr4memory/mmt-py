@@ -1,4 +1,5 @@
 import Alpine from "alpinejs";
+import "htmx.org";
 
 import "@/css/main.css";
 import { initMessages } from "./messages";

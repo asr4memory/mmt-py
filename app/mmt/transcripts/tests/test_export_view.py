@@ -137,11 +137,32 @@ def test_csv_export_is_a_table_download(client, alice, transcript):
 
 @pytest.fixture
 def transcript_with_a_pause(make_transcript, alice, export_content):
-    """The export transcript with a pause of 2.1 s before segment sg3."""
+    """The export transcript with a pause of 2.1 s before segment sg3 and a
+    fourth segment sg4."""
     segment = export_content['segments'][2]
     segment['start'], segment['end'] = 10.0, 11.0
     segment['words'][0]['start'], segment['words'][0]['end'] = 10.0, 10.5
     segment['words'][1]['start'], segment['words'][1]['end'] = 10.6, 11.0
+    export_content['segments'].append(
+        {
+            'id': 'sg4',
+            'start': 11.5,
+            'end': 12.0,
+            'speakerId': None,
+            'words': [
+                {
+                    'id': 'w12',
+                    'start': 11.5,
+                    'end': 12.0,
+                    'word': 'Tschüss.',
+                    'score': 1.0,
+                    'speakerId': None,
+                    'mentionId': None,
+                    'redactionId': None,
+                }
+            ],
+        }
+    )
     return make_transcript(alice, export_content)
 
 
@@ -166,6 +187,52 @@ def test_ohd_export_is_a_table_download_with_optional_pause_markers(
     assert response['Content-Disposition'] == f'attachment; filename="{filename}"'
     second_row = response.content.split(b'\r\n')[2] + b'\r\n'
     assert second_row.endswith(second_row_end)
+
+
+def test_the_ohd_page_shows_the_first_three_rows_with_the_default_options(
+    client, alice, transcript_with_a_pause
+):
+    client.force_login(alice)
+
+    response = client.get(
+        f'/transcripts/{transcript_with_a_pause.pk}/export/oral-history-digital/'
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    html = response.content.decode()
+    assert '00:00:04.200\ts2\tIch wohne [redacted]\r\n' in html
+    assert 'Aha, schön.' in html
+    assert 'Tschüss.' not in html
+
+
+@pytest.mark.parametrize(
+    ('query', 'second_row_end'),
+    [('?pause_markers=on', '[redacted] &lt;p2&gt;\r\n'), ('', '[redacted]\r\n')],
+)
+def test_the_ohd_sample_follows_the_options(
+    client, alice, transcript_with_a_pause, query, second_row_end
+):
+    client.force_login(alice)
+
+    response = client.get(
+        f'/transcripts/{transcript_with_a_pause.pk}/export/ohd/sample/{query}'
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    html = response.content.decode()
+    assert html.strip().startswith('<pre')
+    assert second_row_end in html
+    assert 'Tschüss.' not in html
+
+
+def test_the_ohd_sample_of_another_users_transcript_is_not_found(
+    client, bob, transcript
+):
+    client.force_login(bob)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/ohd/sample/')
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
 
 
 def test_tei_export_is_an_xml_download_describing_the_uploaded_file(

@@ -4,22 +4,25 @@
 {% block export_content %}
     <h1>{% translate "Export for Oral-History.Digital" %}</h1>
     {% include "transcripts/export/_ai_generated_notice.html" %}
+    {# On each change of an option, htmx replaces the sample with one for the new options. #}
     <form method="get"
           action="{% url 'transcripts:export-ohd' transcript.id %}"
+          hx-get="{% url 'transcripts:export-ohd-sample' transcript.id %}"
+          hx-trigger="change"
+          hx-target="#ohd-sample"
+          hx-swap="outerHTML"
           class="stack stack--small u-mt">
         <p class="u-ll">
             {% translate "One row per segment with start time, speaker and text. The columns are separated by tabs, not commas, although the file extension is .csv, because Oral-History.Digital imports this form." %}
         </p>
         <div class="stack stack--tiny">
-            <p class="u-font-small u-color-muted">{% translate "Example with pause markers:" %}</p>
-            {# The columns are separated by tab characters. #}
-            <pre class="file-sample">IN	SPEAKER	TRANSCRIPT
-00:00:00.000	Interviewer	Where did you grow up?
-00:00:03.480	Anna Weber	In a small village, &lt;p3&gt; near Kassel.
-00:00:11.920	Anna Weber	We moved to Berlin in 1961.</pre>
+            <p class="u-font-small u-color-muted">{% translate "The first three segments of this transcript:" %}</p>
+            {% partialdef sample inline %}
+                <pre class="file-sample" id="ohd-sample">{{ sample }}</pre>
+            {% endpartialdef %}
         </div>
         <label class="checkbox cluster">
-            <input type="checkbox" name="pause_markers" class="checkbox__input">
+            {{ form.pause_markers }}
             {# A literal in a template tag is not escaped, so the marker is written as entities. #}
             <span>{% blocktranslate with marker="&lt;p3&gt;" %}Mark pauses of two seconds or longer, for example {{ marker }} for a pause of three seconds{% endblocktranslate %}</span>
         </label>

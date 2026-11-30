@@ -9,3 +9,12 @@ class TranscriptLabelForm(forms.ModelForm):
     class Meta:
         model = Transcript
         fields = ['label']
+
+
+class OhdExportForm(forms.Form):
+    """The options of the export for Oral-History.Digital."""
+
+    pause_markers = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(attrs={'class': 'checkbox__input'}),
+    )

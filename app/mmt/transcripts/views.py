@@ -23,6 +23,7 @@ from django.views.decorators.http import (
 from mmt.core.utils import filename_safe
 from mmt.transcripts import mmt_schema
 from mmt.transcripts.exporters import (
+    excerpt,
     export_to_csv,
     export_to_entities,
     export_to_mmt,
@@ -33,7 +34,7 @@ from mmt.transcripts.exporters import (
     export_to_vtt,
     export_to_whisperx,
 )
-from mmt.transcripts.forms import TranscriptLabelForm
+from mmt.transcripts.forms import OhdExportForm, TranscriptLabelForm
 from mmt.transcripts.mmt_schema import validate_mmt_content
 from mmt.transcripts.models import Transcript
 from mmt.transcripts.statistics import derive_statistics
@@ -268,10 +269,57 @@ def export_csv(request: HttpRequest, pk: int) -> HttpResponse:
     return _export(request, pk, export_to_csv, 'csv', 'text/csv; charset=utf-8')
 
 
+OHD_PAGE_TEMPLATE = 'transcripts/export/oral_history_digital.html'
+SAMPLE_SEGMENT_COUNT = 3
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_ohd_page(request: HttpRequest, pk: int) -> HttpResponse:
+    """The export page for Oral-History.Digital, with a sample of the file."""
+    transcript = get_object_or_404(
+        Transcript.objects.with_statistics().select_related('uploaded_file__project'),
+        pk=pk,
+        uploaded_file__project__user=request.user,
+    )
+    form = _ohd_export_form(request)
+    context = {
+        'transcript': transcript,
+        'uploaded_file': transcript.uploaded_file,
+        'project': transcript.uploaded_file.project,
+        'form': form,
+        'sample': _ohd_sample(transcript, form),
+    }
+    return render(request, OHD_PAGE_TEMPLATE, context)
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_ohd_sample(request: HttpRequest, pk: int) -> HttpResponse:
+    """The sample of the export page alone, for the options in the query."""
+    transcript = get_object_or_404(
+        Transcript, pk=pk, uploaded_file__project__user=request.user
+    )
+    sample = _ohd_sample(transcript, _ohd_export_form(request))
+    return render(request, f'{OHD_PAGE_TEMPLATE}#sample', {'sample': sample})
+
+
+def _ohd_export_form(request: HttpRequest) -> OhdExportForm:
+    form = OhdExportForm(request.GET)
+    # The form has only optional boolean fields, so it is always valid.
+    form.full_clean()
+    return form
+
+
+def _ohd_sample(transcript: Transcript, form: OhdExportForm) -> str:
+    content = excerpt(validate_mmt_content(transcript.content), SAMPLE_SEGMENT_COUNT)
+    return export_to_ohd(content, **form.cleaned_data).decode('utf-8')
+
+
 @require_GET
 @permission_required('transcripts.view_transcript')
 def export_ohd(request: HttpRequest, pk: int) -> HttpResponse:
-    pause_markers = 'pause_markers' in request.GET
+    pause_markers = _ohd_export_form(request).cleaned_data['pause_markers']
     # The file names of the original tool, which writes both variants.
     suffix = '_speaker' if pause_markers else '_speaker_nopause'
     # Tab-separated, but named .csv as in the original tool.

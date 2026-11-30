@@ -2260,8 +2260,8 @@ msgstr ""
 msgid "Download CSV (tab-separated)"
 msgstr "CSV herunterladen (tabulatorgetrennt)"
 
-msgid "Example with pause markers:"
-msgstr "Beispiel mit Pausenmarkierungen:"
+msgid "The first three segments of this transcript:"
+msgstr "Die ersten drei Segmente dieses Transkripts:"
 
 msgid "Encode as TEI"
 msgstr "Als TEI auszeichnen"
