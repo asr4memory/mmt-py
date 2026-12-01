@@ -3,7 +3,7 @@ from unittest import mock
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
+from pydantic import ValidationError
 
 from mmt.projects.use_cases import create_project
 from mmt.transcripts.mmt_schema import validate_mmt_content

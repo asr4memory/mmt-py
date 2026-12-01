@@ -239,7 +239,8 @@ class TranscriptViewTests(TestCase, MessagesTestMixin):
         self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
         body = response.json()
         self.assertEqual(body['message'], 'The transcript is not valid.')
-        self.assertTrue(body['errors'])
+        # One message per error, prefixed with the location in the document.
+        self.assertIn('speakers: Field required', body['errors'])
         self.transcript.refresh_from_db()
         self.assertEqual(self.transcript.content, self.transcript_data)
 

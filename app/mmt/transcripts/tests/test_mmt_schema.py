@@ -1,5 +1,5 @@
 import pytest
-from django.core.exceptions import ValidationError
+from pydantic import ValidationError
 
 from mmt.transcripts.mmt_schema import validate_mmt_content
 
@@ -320,7 +320,7 @@ def test_rejects_word_start_after_end():
 def test_rejects_a_word_consisting_only_of_whitespace():
     content = valid_content()
     content['segments'][0]['words'][0]['word'] = ' \t '
-    with pytest.raises(ValidationError, match=r'words\.0\.word:'):
+    with pytest.raises(ValidationError, match=r'segments\.0\.words\.0\.word'):
         validate_mmt_content(content)
 
 

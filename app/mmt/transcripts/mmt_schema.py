@@ -1,12 +1,10 @@
 from typing import Annotated, Literal
 
-from django.core.exceptions import ValidationError as DjangoValidationError
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
     StringConstraints,
-    ValidationError,
     model_validator,
 )
 
@@ -257,15 +255,6 @@ def validate_mmt_content(content) -> Transcript:
     Structure, types, enums, the colour format, and the relational invariants
     are all expressed on the Pydantic models above. This guards data the
     backend itself produced, so a failure is a bug rather than user input.
-    Returns the parsed Transcript; re-raises Pydantic's error as Django's
-    ValidationError so it plugs into model.clean()/form validation.
+    Returns the parsed Transcript and raises pydantic.ValidationError.
     """
-    try:
-        return Transcript.model_validate(content)
-    except ValidationError as error:
-        raise DjangoValidationError(
-            [
-                f'{".".join(str(part) for part in item["loc"])}: {item["msg"]}'
-                for item in error.errors()
-            ]
-        )
+    return Transcript.model_validate(content)

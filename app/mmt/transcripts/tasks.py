@@ -1,6 +1,7 @@
 import copy
 import logging
 
+import pydantic
 import requests
 from celery import shared_task
 from celery.result import AsyncResult
@@ -62,7 +63,7 @@ def store_entities(results: list[list[dict]], job_id: int, content: dict) -> Non
     try:
         merged = apply_mention_spans(content, results, speaker_turn_batches(content))
         merged = validate_mmt_content(merged).model_dump()
-    except ValidationError as exc:
+    except pydantic.ValidationError as exc:
         EntityExtractionJob.objects.filter(pk=job_id).update(
             status=EntityExtractionJob.FAILED, error=f'ValidationError: {exc}'
         )
@@ -246,7 +247,9 @@ def _ingest_result(job: TranscriptionJob, result: dict) -> None:
     try:
         validate_whisper_input(result)
         content = normalize_content(result).model_dump()
-    except ValidationError as exc:
+    # validate_whisper_input raises Django's error, normalize_content
+    # Pydantic's.
+    except (ValidationError, pydantic.ValidationError) as exc:
         job.status = TranscriptionJob.FAILED
         job.error = f'{type(exc).__name__}: {exc}'
         return

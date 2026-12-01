@@ -1,5 +1,5 @@
 import pytest
-from django.core.exceptions import ValidationError as DjangoValidationError
+from pydantic import ValidationError
 
 from mmt.transcripts.mmt_schema import validate_mmt_content
 from mmt.transcripts.normalize import normalize_content
@@ -100,7 +100,7 @@ def test_rejects_mmt_content_without_redactions():
     # is reported as invalid.
     content = normalize_content(whisper_input()).model_dump()
     del content['redactions']
-    with pytest.raises(DjangoValidationError):
+    with pytest.raises(ValidationError):
         normalize_content(content)
 
 

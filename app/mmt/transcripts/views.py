@@ -2,10 +2,10 @@ import json
 from collections.abc import Callable
 from functools import partial
 
+import pydantic
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
-from django.core.exceptions import ValidationError
 from django.http import (
     HttpRequest,
     HttpResponse,
@@ -139,9 +139,14 @@ def update_json(request: HttpRequest, pk: int) -> HttpResponse:
 
         try:
             validated = validate_mmt_content(content)
-        except ValidationError as error:
+        except pydantic.ValidationError as error:
+            # One message per error, prefixed with the location in the document.
+            messages = [
+                f'{".".join(str(part) for part in item["loc"])}: {item["msg"]}'
+                for item in error.errors()
+            ]
             return JsonResponse(
-                {'message': 'The transcript is not valid.', 'errors': error.messages},
+                {'message': 'The transcript is not valid.', 'errors': messages},
                 status=400,
             )
 
