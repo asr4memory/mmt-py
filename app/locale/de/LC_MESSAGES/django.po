@@ -1818,10 +1818,6 @@ msgstr ""
 msgid "PDF (.pdf)"
 msgstr "PDF (.pdf)"
 
-#: mmt/transcripts/templates/transcripts/detail.html:96
-msgid "One paragraph per speaker turn, for reading and printing."
-msgstr "Ein Absatz pro Redebeitrag, zum Lesen und Drucken."
-
 #: mmt/transcripts/templates/transcripts/detail.html:102
 msgid "mmt-transcript (.json)"
 msgstr "mmt-transcript (.json)"
@@ -2308,3 +2304,27 @@ msgstr "In MMT wieder einlesen"
 
 msgid "A complete copy for a later import into this application."
 msgstr "Eine vollständige Kopie für den späteren Import in diese Anwendung."
+
+msgid "Segment by segment, with exact start and end times"
+msgstr "Segment für Segment, mit genauen Start- und Endzeiten"
+
+msgid "One paragraph per speaker turn"
+msgstr "Ein Absatz pro Redebeitrag"
+
+msgid "Text only"
+msgstr "Nur Text"
+
+msgid "Layout"
+msgstr "Aufbau"
+
+msgid "Download TXT"
+msgstr "TXT herunterladen"
+
+msgid "Download ODT"
+msgstr "ODT herunterladen"
+
+msgid "Download RTF"
+msgstr "RTF herunterladen"
+
+msgid "Download PDF"
+msgstr "PDF herunterladen"

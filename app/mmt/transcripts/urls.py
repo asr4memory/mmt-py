@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from .forms import DocumentExportForm
 
 app_name = 'transcripts'
 
@@ -20,13 +21,19 @@ urlpatterns = [
     path(
         '<int:pk>/export/word-processor/',
         views.export_page,
-        {'template': 'transcripts/export/word_processor.html'},
+        {
+            'template': 'transcripts/export/word_processor.html',
+            'form': DocumentExportForm.for_word_processor,
+        },
         name='export-word-processor',
     ),
     path(
         '<int:pk>/export/reading/',
         views.export_page,
-        {'template': 'transcripts/export/reading.html'},
+        {
+            'template': 'transcripts/export/reading.html',
+            'form': DocumentExportForm.for_pdf,
+        },
         name='export-reading',
     ),
     path(
@@ -82,5 +89,8 @@ urlpatterns = [
     path('<int:pk>/export/ohd/ods/', views.export_ohd_ods, name='export-ohd-ods'),
     path('<int:pk>/export/tei/', views.export_tei, name='export-tei'),
     path('<int:pk>/export/pdf/', views.export_pdf, name='export-pdf'),
+    path('<int:pk>/export/odt/', views.export_odt, name='export-odt'),
+    path('<int:pk>/export/rtf/', views.export_rtf, name='export-rtf'),
+    path('<int:pk>/export/txt/', views.export_txt, name='export-txt'),
     path('<int:pk>/export/entities/', views.export_entities, name='export-entities'),
 ]

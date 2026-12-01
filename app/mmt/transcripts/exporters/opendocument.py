@@ -1,7 +1,9 @@
-"""Writing a table as an OpenDocument spreadsheet.
+"""Writing OpenDocument files: a table as a spreadsheet, a document as a text.
 
 The spreadsheet has one sheet with a bold header row that is frozen in
-LibreOffice. The type of each cell value decides the type of the cell.
+LibreOffice. The type of each cell value decides the type of the cell. The
+text document has the document's title, its paragraphs and a gap after each
+block, and declares the document's language.
 """
 
 import datetime
@@ -10,7 +12,10 @@ import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 
-MIMETYPE = 'application/vnd.oasis.opendocument.spreadsheet'
+from mmt.transcripts.exporters.document import Document, Paragraph
+
+SPREADSHEET_MIMETYPE = 'application/vnd.oasis.opendocument.spreadsheet'
+TEXT_MIMETYPE = 'application/vnd.oasis.opendocument.text'
 ODF_VERSION = '1.3'
 SHEET_NAME = 'Transcript'
 
@@ -25,6 +30,8 @@ NAMESPACES = {
     'xmlns:fo': 'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0',
     'xmlns:number': 'urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0',
     'xmlns:config': 'urn:oasis:names:tc:opendocument:xmlns:config:1.0',
+    'xmlns:meta': 'urn:oasis:names:tc:opendocument:xmlns:meta:1.0',
+    'xmlns:dc': 'http://purl.org/dc/elements/1.1/',
 }
 
 
@@ -42,18 +49,39 @@ Cell = str | int | datetime.timedelta | None
 
 
 def spreadsheet(columns: list[Column], rows: list[list[Cell]]) -> bytes:
+    return _package(
+        SPREADSHEET_MIMETYPE,
+        {
+            'content.xml': _spreadsheet_content(columns, rows),
+            'settings.xml': _settings(),
+        },
+    )
+
+
+def text_document(document: Document) -> bytes:
+    return _package(
+        TEXT_MIMETYPE,
+        {
+            'content.xml': _text_content(document),
+            'styles.xml': _text_styles(document.language),
+            'meta.xml': _meta(document),
+        },
+    )
+
+
+def _package(mimetype: str, parts: dict[str, bytes]) -> bytes:
     output = io.BytesIO()
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as package:
         # ODF requires the mimetype as the first entry, uncompressed.
-        package.writestr('mimetype', MIMETYPE, compress_type=zipfile.ZIP_STORED)
-        package.writestr('META-INF/manifest.xml', _manifest())
-        package.writestr('content.xml', _content(columns, rows))
-        package.writestr('settings.xml', _settings())
+        package.writestr('mimetype', mimetype, compress_type=zipfile.ZIP_STORED)
+        package.writestr('META-INF/manifest.xml', _manifest(mimetype, parts))
+        for path, data in parts.items():
+            package.writestr(path, data)
 
     return output.getvalue()
 
 
-def _manifest() -> bytes:
+def _manifest(mimetype: str, parts: dict[str, bytes]) -> bytes:
     root = ET.Element(
         'manifest:manifest',
         {
@@ -61,23 +89,123 @@ def _manifest() -> bytes:
             'manifest:version': ODF_VERSION,
         },
     )
-    for path, media_type in [
-        ('/', MIMETYPE),
-        ('content.xml', 'text/xml'),
-        ('settings.xml', 'text/xml'),
-    ]:
-        entry = ET.SubElement(
+    ET.SubElement(
+        root,
+        'manifest:file-entry',
+        {
+            'manifest:full-path': '/',
+            'manifest:media-type': mimetype,
+            'manifest:version': ODF_VERSION,
+        },
+    )
+    for path in parts:
+        ET.SubElement(
             root,
             'manifest:file-entry',
-            {'manifest:full-path': path, 'manifest:media-type': media_type},
+            {'manifest:full-path': path, 'manifest:media-type': 'text/xml'},
         )
-        if path == '/':
-            entry.set('manifest:version', ODF_VERSION)
 
     return _serialize(root)
 
 
-def _content(columns: list[Column], rows: list[list[Cell]]) -> bytes:
+def _text_content(document: Document) -> bytes:
+    root = ET.Element(
+        'office:document-content', {**NAMESPACES, 'office:version': ODF_VERSION}
+    )
+    styles = ET.SubElement(root, 'office:automatic-styles')
+    _add_paragraph_style(styles, 'P_title', margin_bottom='0.6cm', font_size='16pt')
+    _add_paragraph_style(styles, 'P_line', margin_bottom='0cm')
+    _add_paragraph_style(styles, 'P_gap', margin_bottom='0.4cm')
+    for name, attribute, value in [
+        ('T_bold', 'fo:font-weight', 'bold'),
+        ('T_italic', 'fo:font-style', 'italic'),
+    ]:
+        style = ET.SubElement(
+            styles, 'style:style', {'style:name': name, 'style:family': 'text'}
+        )
+        ET.SubElement(style, 'style:text-properties', {attribute: value})
+
+    body = ET.SubElement(ET.SubElement(root, 'office:body'), 'office:text')
+    ET.SubElement(body, 'text:p', {'text:style-name': 'P_title'}).text = document.title
+    for block in document.blocks:
+        for index, paragraph in enumerate(block):
+            # The last paragraph of a block carries the gap as its margin.
+            style_name = 'P_gap' if index == len(block) - 1 else 'P_line'
+            _add_paragraph(body, paragraph, style_name)
+
+    return _serialize(root)
+
+
+def _add_paragraph_style(
+    styles: ET.Element, name: str, *, margin_bottom: str, font_size: str | None = None
+) -> None:
+    style = ET.SubElement(
+        styles, 'style:style', {'style:name': name, 'style:family': 'paragraph'}
+    )
+    ET.SubElement(
+        style,
+        'style:paragraph-properties',
+        {'fo:margin-top': '0cm', 'fo:margin-bottom': margin_bottom},
+    )
+    if font_size is not None:
+        ET.SubElement(
+            style,
+            'style:text-properties',
+            {'fo:font-size': font_size, 'fo:font-weight': 'bold'},
+        )
+
+
+def _add_paragraph(body: ET.Element, paragraph: Paragraph, style_name: str) -> None:
+    element = ET.SubElement(body, 'text:p', {'text:style-name': style_name})
+    last_span: ET.Element | None = None
+    for span in paragraph:
+        if span.style == 'plain':
+            # Plain text is the text of the paragraph or the tail of the
+            # previous span element.
+            if last_span is None:
+                element.text = (element.text or '') + span.text
+            else:
+                last_span.tail = (last_span.tail or '') + span.text
+        else:
+            style_name = 'T_bold' if span.style == 'bold' else 'T_italic'
+            last_span = ET.SubElement(
+                element, 'text:span', {'text:style-name': style_name}
+            )
+            last_span.text = span.text
+
+
+def _text_styles(language: str | None) -> bytes:
+    """The default paragraph style, which carries the language for spell
+    checking and hyphenation."""
+    root = ET.Element(
+        'office:document-styles', {**NAMESPACES, 'office:version': ODF_VERSION}
+    )
+    default = ET.SubElement(
+        ET.SubElement(root, 'office:styles'),
+        'style:default-style',
+        {'style:family': 'paragraph'},
+    )
+    properties = ET.SubElement(default, 'style:text-properties')
+    if language is not None:
+        properties.set('fo:language', language)
+        properties.set('fo:country', 'none')
+
+    return _serialize(root)
+
+
+def _meta(document: Document) -> bytes:
+    root = ET.Element(
+        'office:document-meta', {**NAMESPACES, 'office:version': ODF_VERSION}
+    )
+    meta = ET.SubElement(root, 'office:meta')
+    ET.SubElement(meta, 'dc:title').text = document.title
+    if document.language is not None:
+        ET.SubElement(meta, 'dc:language').text = document.language
+
+    return _serialize(root)
+
+
+def _spreadsheet_content(columns: list[Column], rows: list[list[Cell]]) -> bytes:
     root = ET.Element(
         'office:document-content', {**NAMESPACES, 'office:version': ODF_VERSION}
     )

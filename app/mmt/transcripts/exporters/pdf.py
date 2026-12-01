@@ -1,13 +1,16 @@
-"""Export as PDF: one block per speaker turn, for a person who reads."""
+"""Export a document as PDF, for a person who reads."""
 
 from datetime import datetime
+from pathlib import Path
 
 from django.template.loader import render_to_string
 
-from mmt.transcripts.exporters.speakers import speaker_labels_by_id
-from mmt.transcripts.exporters.timecode import hhmmss
-from mmt.transcripts.exporters.turns import speaker_turns
+from mmt.transcripts.exporters.document import Layout, build_document
 from mmt.transcripts.mmt_schema import Transcript
+
+# The bundled fonts, so that the PDF looks the same on every server. The
+# template refers to them relative to this directory.
+FONTS_DIRECTORY = Path(__file__).parent / 'fonts'
 
 
 def export_to_pdf(
@@ -17,6 +20,7 @@ def export_to_pdf(
     project_title: str,
     filename: str,
     created_at: datetime,
+    layout: Layout,
 ) -> bytes:
     # Imported here, so that importing the views does not load the rendering
     # stack.
@@ -28,8 +32,13 @@ def export_to_pdf(
         project_title=project_title,
         filename=filename,
         created_at=created_at,
+        layout=layout,
     )
-    return HTML(string=html).write_pdf()
+    # PDF/A-2a: an archival PDF that is tagged for screen readers. WeasyPrint
+    # adds the sRGB output intent that PDF/A requires.
+    return HTML(string=html, base_url=f'{FONTS_DIRECTORY}/').write_pdf(
+        pdf_variant='pdf/a-2a', pdf_tags=True
+    )
 
 
 def render_pdf_html(
@@ -39,17 +48,10 @@ def render_pdf_html(
     project_title: str,
     filename: str,
     created_at: datetime,
+    layout: Layout,
 ) -> str:
     """The HTML document the PDF is rendered from."""
-    speaker_labels = speaker_labels_by_id(transcript)
-    turns = [
-        {
-            'time': hhmmss(turn.start),
-            'speaker': speaker_labels[turn.speaker.id] if turn.speaker else None,
-            'text': turn.text,
-        }
-        for turn in speaker_turns(transcript)
-    ]
+    document = build_document(transcript, title=label, layout=layout)
 
     return render_to_string(
         'transcripts/export_pdf.html',
@@ -59,6 +61,6 @@ def render_pdf_html(
             'filename': filename,
             'created_at': created_at,
             'language': transcript.language,
-            'turns': turns,
+            'blocks': document.blocks,
         },
     )

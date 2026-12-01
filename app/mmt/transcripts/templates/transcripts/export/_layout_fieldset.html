@@ -1,0 +1,10 @@
+{% load i18n %}
+<fieldset class="stack stack--tiny">
+    <legend class="u-font-small u-color-muted">{% translate "Layout" %}</legend>
+    {% for radio in form.layout %}
+        <label class="checkbox cluster">
+            {{ radio.tag }}
+            <span>{{ radio.choice_label }}</span>
+        </label>
+    {% endfor %}
+</fieldset>

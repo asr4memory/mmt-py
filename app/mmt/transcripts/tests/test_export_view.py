@@ -8,12 +8,14 @@ import io
 import json
 import zipfile
 from http import HTTPStatus
+from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 
 from mmt.projects.use_cases import create_project
+from mmt.transcripts.exporters.document import Layout
 from mmt.transcripts.models import Transcript
 from mmt.uploaded_files.models import UploadedFile
 
@@ -220,6 +222,61 @@ def test_ohd_ods_export_is_a_spreadsheet_download(
     )
 
 
+def test_odt_export_is_a_text_document_download(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/odt/?layout=text')
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'application/vnd.oasis.opendocument.text'
+    assert (
+        response['Content-Disposition'] == 'attachment; filename="test_transcript.odt"'
+    )
+    assert response.content.startswith(b'PK')
+
+
+def test_rtf_export_is_a_rich_text_download(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/rtf/')
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'application/rtf'
+    assert (
+        response['Content-Disposition'] == 'attachment; filename="test_transcript.rtf"'
+    )
+    assert response.content.startswith(b'{\\rtf1')
+
+
+def test_txt_export_defaults_to_the_segment_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/txt/')
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'text/plain; charset=utf-8'
+    assert (
+        response['Content-Disposition'] == 'attachment; filename="test_transcript.txt"'
+    )
+    assert b'[00:00:00.000 --> 00:00:04.200]' in response.content
+
+
+def test_txt_export_follows_the_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/txt/?layout=turns')
+
+    assert b'Alice: [00:00:00]\n' in response.content
+
+
+def test_txt_export_rejects_an_unknown_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/txt/?layout=poem')
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+
+
 def test_tei_export_is_an_xml_download_describing_the_uploaded_file(
     client, alice, transcript
 ):
@@ -288,6 +345,27 @@ def test_pdf_export_is_a_pdf_download(client, alice, transcript):
         response['Content-Disposition'] == 'attachment; filename="test_transcript.pdf"'
     )
     assert response.content.startswith(b'%PDF-')
+
+
+@pytest.mark.parametrize(
+    ('query', 'layout'),
+    [('', Layout.TURNS), ('?layout=segments', Layout.SEGMENTS)],
+)
+def test_pdf_export_passes_the_layout(client, alice, transcript, query, layout):
+    client.force_login(alice)
+
+    with patch('mmt.transcripts.views.export_to_pdf', return_value=b'%PDF-') as export:
+        client.get(f'/transcripts/{transcript.pk}/export/pdf/{query}')
+
+    assert export.call_args.kwargs['layout'] == layout
+
+
+def test_pdf_export_rejects_the_text_only_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/pdf/?layout=text')
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
 
 
 def test_pdf_export_of_another_users_transcript_is_not_found(client, bob, transcript):

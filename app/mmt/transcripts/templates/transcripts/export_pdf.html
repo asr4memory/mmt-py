@@ -1,11 +1,29 @@
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html{% if language %} lang="{{ language }}"{% endif %}>
     <head>
         <meta charset="utf-8">
         <title>{{ label }}</title>
         <style>
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("NotoSans-Regular.ttf");
+    }
+    @font-face {
+      font-family: "Noto Sans";
+      font-weight: bold;
+      src: url("NotoSans-Bold.ttf");
+    }
+    @font-face {
+      font-family: "Noto Sans";
+      font-style: italic;
+      src: url("NotoSans-Italic.ttf");
+    }
+    @font-face {
+      font-family: "Noto Serif";
+      src: url("NotoSerif-Regular.ttf");
+    }
     @page {
       margin: 2cm;
       size: A4;
@@ -16,7 +34,7 @@
       }
       @bottom-center {
         color: #555;
-        content: counter(page);
+        content: counter(page) " / " counter(pages);
         font-size: 9pt;
       }
     }
@@ -27,7 +45,7 @@
     }
     body {
       color: black;
-      font-family: Arial, sans-serif;
+      font-family: "Noto Sans", sans-serif;
       font-size: 10pt;
       line-height: 1.5;
     }
@@ -49,29 +67,28 @@
     .meta dd {
       margin: 0;
     }
-    .turn {
+    .block {
       break-inside: avoid;
       margin: 0 0 1rlh;
     }
-    .turn__heading {
-      color: #555;
-      margin: 0;
-    }
-    .turn__speaker {
-      color: black;
-      font-weight: bold;
-      margin-inline-start: 0.5em;
-    }
-    .turn__text {
-      font-family: Georgia, "Times New Roman", serif;
+    .block p {
+      font-family: "Noto Serif", serif;
       font-size: 12pt;
       margin: 0;
+    }
+    /* The speaker and the time lines consist of styled spans only, so they
+       are set in the sans-serif font, the text in the serif font. */
+    .block strong,
+    .block em {
+      font-family: "Noto Sans", sans-serif;
+      font-size: 10pt;
     }
         </style>
     </head>
     <body>
         <h1>{{ label }}</h1>
-        <dl class="meta">
+        {# The labels are in the interface language, the transcript may not be. #}
+        <dl class="meta" lang="{{ LANGUAGE_CODE }}">
             <dt>{% translate "Project" %}</dt>
             <dd>
                 {{ project_title }}
@@ -91,13 +108,11 @@
                 </dd>
             {% endif %}
         </dl>
-        {% for turn in turns %}
-            <section class="turn">
-                <p class="turn__heading">
-                    {{ turn.time }}
-                    {% if turn.speaker %}<span class="turn__speaker">{{ turn.speaker }}</span>{% endif %}
-                </p>
-                <p class="turn__text">{{ turn.text }}</p>
+        {% for block in blocks %}
+            <section class="block">
+                {% for paragraph in block %}
+                    <p>{% for span in paragraph %}{% if span.style == "bold" %}<strong>{{ span.text }}</strong>{% elif span.style == "italic" %}<em>{{ span.text }}</em>{% else %}{{ span.text }}{% endif %}{% endfor %}</p>
+                {% endfor %}
             </section>
         {% endfor %}
     </body>

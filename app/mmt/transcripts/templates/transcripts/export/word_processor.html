@@ -5,5 +5,24 @@
     <h1>{% translate "Correct and edit" %}</h1>
     <p class="u-ll u-mt-small">{% translate "For revising in Word, LibreOffice or TextEdit." %}</p>
     {% include "transcripts/export/_ai_generated_notice.html" %}
-    <p class="u-color-muted u-mt">{% translate "No format for this purpose is available yet." %}</p>
+    <form method="get" class="stack stack--small u-mt">
+        {% include "transcripts/export/_layout_fieldset.html" %}
+        <div class="cluster">
+            <button type="submit"
+                    class="button button--primary"
+                    formaction="{% url 'transcripts:export-odt' transcript.id %}">
+                {% translate "Download ODT" %}
+            </button>
+            <button type="submit"
+                    class="button button--primary"
+                    formaction="{% url 'transcripts:export-rtf' transcript.id %}">
+                {% translate "Download RTF" %}
+            </button>
+            <button type="submit"
+                    class="button button--primary"
+                    formaction="{% url 'transcripts:export-txt' transcript.id %}">
+                {% translate "Download TXT" %}
+            </button>
+        </div>
+    </form>
 {% endblock export_content %}

@@ -2,12 +2,14 @@ import json
 from collections.abc import Callable
 from functools import partial
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import ValidationError
 from django.http import (
     HttpRequest,
     HttpResponse,
+    HttpResponseBadRequest,
     HttpResponseServerError,
     JsonResponse,
 )
@@ -36,7 +38,11 @@ from mmt.transcripts.exporters import (
     export_to_vtt_words,
     export_to_whisperx,
 )
-from mmt.transcripts.forms import TranscriptLabelForm
+from mmt.transcripts.exporters.document import Document, build_document
+from mmt.transcripts.exporters.opendocument import text_document
+from mmt.transcripts.exporters.rtf import export_to_rtf
+from mmt.transcripts.exporters.txt import export_to_txt
+from mmt.transcripts.forms import DocumentExportForm, TranscriptLabelForm
 from mmt.transcripts.mmt_schema import validate_mmt_content
 from mmt.transcripts.models import Transcript
 from mmt.transcripts.statistics import derive_statistics
@@ -189,8 +195,14 @@ def delete(request, pk):
 
 @require_GET
 @permission_required('transcripts.view_transcript')
-def export_page(request: HttpRequest, pk: int, template: str) -> HttpResponse:
-    """A page of the export flow. The route passes the template."""
+def export_page(
+    request: HttpRequest,
+    pk: int,
+    template: str,
+    form: Callable[[], forms.Form] | None = None,
+) -> HttpResponse:
+    """A page of the export flow. The route passes the template and, for a page
+    with options, the function that creates the unbound form."""
     transcript = get_object_or_404(
         Transcript.objects.defer('content')
         .with_statistics()
@@ -202,6 +214,7 @@ def export_page(request: HttpRequest, pk: int, template: str) -> HttpResponse:
         'transcript': transcript,
         'uploaded_file': transcript.uploaded_file,
         'project': transcript.uploaded_file.project,
+        'form': form() if form is not None else None,
     }
     return render(request, template, context)
 
@@ -221,6 +234,36 @@ def _export(
     content = validate_mmt_content(transcript.content)
 
     response = HttpResponse(export(content), content_type=content_type)
+    response['Content-Disposition'] = (
+        f'attachment; filename="{_export_filename(transcript, extension)}"'
+    )
+    return response
+
+
+def _export_document(
+    request: HttpRequest,
+    pk: int,
+    form_class: Callable[..., DocumentExportForm],
+    write: Callable[[Document], bytes],
+    extension: str,
+    content_type: str,
+) -> HttpResponse:
+    """Shared body of the document export views. A helper, never routed to
+    directly."""
+    form = form_class(request.GET)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+
+    transcript = get_object_or_404(
+        Transcript, pk=pk, uploaded_file__project__user=request.user
+    )
+    document = build_document(
+        validate_mmt_content(transcript.content),
+        title=transcript.label,
+        layout=form.selected_layout,
+    )
+
+    response = HttpResponse(write(document), content_type=content_type)
     response['Content-Disposition'] = (
         f'attachment; filename="{_export_filename(transcript, extension)}"'
     )
@@ -319,6 +362,45 @@ def export_ohd_ods(request: HttpRequest, pk: int) -> HttpResponse:
 
 @require_GET
 @permission_required('transcripts.view_transcript')
+def export_odt(request: HttpRequest, pk: int) -> HttpResponse:
+    return _export_document(
+        request,
+        pk,
+        DocumentExportForm.for_word_processor,
+        text_document,
+        'odt',
+        'application/vnd.oasis.opendocument.text',
+    )
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_rtf(request: HttpRequest, pk: int) -> HttpResponse:
+    return _export_document(
+        request,
+        pk,
+        DocumentExportForm.for_word_processor,
+        export_to_rtf,
+        'rtf',
+        'application/rtf',
+    )
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_txt(request: HttpRequest, pk: int) -> HttpResponse:
+    return _export_document(
+        request,
+        pk,
+        DocumentExportForm.for_word_processor,
+        export_to_txt,
+        'txt',
+        'text/plain; charset=utf-8',
+    )
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
 def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
     # The steps of _export, written out: the TEI header needs values from the
     # uploaded file, which _export does not pass to an exporter.
@@ -352,6 +434,10 @@ def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
 def export_pdf(request: HttpRequest, pk: int) -> HttpResponse:
     # The steps of _export, written out: the title block needs values from the
     # uploaded file and the project, which _export does not pass to an exporter.
+    form = DocumentExportForm.for_pdf(request.GET)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+
     user = request.user
     transcript = get_object_or_404(
         Transcript.objects.select_related('uploaded_file__project'),
@@ -368,6 +454,7 @@ def export_pdf(request: HttpRequest, pk: int) -> HttpResponse:
         project_title=uploaded_file.project.title,
         filename=uploaded_file.filename,
         created_at=transcript.created_at,
+        layout=form.selected_layout,
     )
     response = HttpResponse(data, content_type='application/pdf')
     response['Content-Disposition'] = (
