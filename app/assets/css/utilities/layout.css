@@ -52,3 +52,8 @@
     list-style-type: none !important;
     padding-left: 0 !important;
 }
+
+/* The element is as wide as its content instead of its container. */
+.u-width-fit-content {
+    width: fit-content !important;
+}
