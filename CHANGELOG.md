@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026.12.1]
+
+- The export page for word processors offers downloads as ODT, RTF and TXT in three layouts: segment by segment with exact start and end times, one paragraph per speaker turn, or text only
+- The PDF export offers a choice between the layouts segment by segment and one paragraph per speaker turn
+- The subtitles export page offers a WebVTT file with one cue per word, for checking the word timing in a player
+- The spreadsheet export page offers an OpenDocument spreadsheet (`.ods`) with one row per segment, in which start and end are time values
+- The export page for Oral-History.Digital offers the transcript as an OpenDocument spreadsheet in addition to the tab-separated file
+- The PDF export is written as PDF/A-2a with the bundled Noto Sans and Noto Serif fonts, declares the transcript's language and shows the page number as `3 / 12`
+- The exporters and the transcript format are plain Python packages that do not import Django, and the PDF export is rendered with Jinja2
+
 ## [2026.11.30]
 
 - The export page for Oral-History.Digital offers a download of the transcript as a tab-separated file with the extension `.csv`, with one row per segment holding the start time, the speaker name and the text
