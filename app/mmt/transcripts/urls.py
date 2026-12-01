@@ -74,6 +74,7 @@ urlpatterns = [
     path('<int:pk>/export/mmt/', views.export_mmt, name='export-mmt'),
     path('<int:pk>/export/whisperx/', views.export_whisperx, name='export-whisperx'),
     path('<int:pk>/export/vtt/', views.export_vtt, name='export-vtt'),
+    path('<int:pk>/export/vtt-words/', views.export_vtt_words, name='export-vtt-words'),
     path('<int:pk>/export/srt/', views.export_srt, name='export-srt'),
     path('<int:pk>/export/csv/', views.export_csv, name='export-csv'),
     path('<int:pk>/export/ohd/', views.export_ohd, name='export-ohd'),

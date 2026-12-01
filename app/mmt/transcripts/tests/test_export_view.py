@@ -109,6 +109,22 @@ def test_vtt_export_is_a_subtitle_download(client, alice, transcript):
     assert response.content.decode('utf-8').startswith('WEBVTT\n')
 
 
+def test_word_vtt_export_is_a_subtitle_download_with_its_own_suffix(
+    client, alice, transcript
+):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/vtt-words/')
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'text/vtt; charset=utf-8'
+    assert (
+        response['Content-Disposition']
+        == 'attachment; filename="test_transcript.words.vtt"'
+    )
+    assert response.content.decode('utf-8').startswith('WEBVTT\n')
+
+
 def test_srt_export_is_a_subtitle_download(client, alice, transcript):
     client.force_login(alice)
 

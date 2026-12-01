@@ -3,8 +3,8 @@
 {% block title %}{% translate "Subtitles" %} | {{ transcript.label }} | {{ block.super }}{% endblock %}
 {% block export_content %}
     <h1>{% translate "Subtitles" %}</h1>
-    <p class="u-ll u-mt-small">{% translate "For reading along in a media player." %}</p>
     {% include "transcripts/export/_ai_generated_notice.html" %}
+    <p class="u-ll u-mt-small">{% translate "For reading along in a media player." %}</p>
     <div class="description-list-wrapper u-mt">
         <dl class="description-list description-list--columns">
             <div class="description-list__row">
@@ -23,6 +23,15 @@
                 </dt>
                 <dd>
                     {% translate "Subtitles for desktop video players and video editing software." %}
+                </dd>
+            </div>
+            <div class="description-list__row">
+                <dt>
+                    <a class="button-link button-link--block"
+                       href="{% url 'transcripts:export-vtt-words' transcript.id %}">{% translate "WebVTT, one cue per word (.vtt)" %}</a>
+                </dt>
+                <dd>
+                    {% translate "Special format: each word appears on its own with its exact start and end time. For checking the word timing in a player, not for reading along." %}
                 </dd>
             </div>
         </dl>

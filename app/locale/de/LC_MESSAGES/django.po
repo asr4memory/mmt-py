@@ -1768,6 +1768,16 @@ msgstr "SubRip (.srt)"
 msgid "Subtitles for desktop video players and video editing software."
 msgstr "Untertitel für Desktop-Videoplayer und Videoschnittprogramme."
 
+msgid "WebVTT, one cue per word (.vtt)"
+msgstr "WebVTT, ein Cue pro Wort (.vtt)"
+
+msgid ""
+"Special format: each word appears on its own with its exact start and end "
+"time. For checking the word timing in a player, not for reading along."
+msgstr ""
+"Spezialformat: Jedes Wort erscheint einzeln mit seiner genauen Start- und "
+"Endzeit. Zum Prüfen der Wortzeiten in einem Player, nicht zum Mitlesen."
+
 #: mmt/transcripts/templates/transcripts/detail.html:75
 msgid "CSV (.csv)"
 msgstr "CSV (.csv)"

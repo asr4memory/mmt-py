@@ -31,6 +31,7 @@ from mmt.transcripts.exporters import (
     export_to_srt,
     export_to_tei,
     export_to_vtt,
+    export_to_vtt_words,
     export_to_whisperx,
 )
 from mmt.transcripts.forms import TranscriptLabelForm
@@ -250,6 +251,15 @@ def export_whisperx(request: HttpRequest, pk: int) -> HttpResponse:
 @permission_required('transcripts.view_transcript')
 def export_vtt(request: HttpRequest, pk: int) -> HttpResponse:
     return _export(request, pk, export_to_vtt, 'vtt', 'text/vtt; charset=utf-8')
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_vtt_words(request: HttpRequest, pk: int) -> HttpResponse:
+    # The suffix keeps the file apart from the VTT file with one cue per segment.
+    return _export(
+        request, pk, export_to_vtt_words, 'words.vtt', 'text/vtt; charset=utf-8'
+    )
 
 
 @require_GET
