@@ -1790,6 +1790,18 @@ msgstr ""
 "Eine Zeile pro Segment mit Start, Ende, Sprecher und Text, im Format nach "
 "RFC 4180, für Tabellenkalkulationen."
 
+msgid "OpenDocument Spreadsheet (.ods)"
+msgstr "OpenDocument-Tabelle (.ods)"
+
+msgid ""
+"One row per segment with start, end, speaker and text. Start and end are "
+"time values the spreadsheet can calculate with. Opens without an import "
+"dialog in LibreOffice Calc and Excel."
+msgstr ""
+"Eine Zeile pro Segment mit Start, Ende, Sprecher und Text. Start und Ende "
+"sind Zeitwerte, mit denen die Tabellenkalkulation rechnen kann. Öffnet sich "
+"ohne Importdialog in LibreOffice Calc und Excel."
+
 #: mmt/transcripts/templates/transcripts/detail.html:84
 msgid "TEI XML (.xml)"
 msgstr "TEI-XML (.xml)"

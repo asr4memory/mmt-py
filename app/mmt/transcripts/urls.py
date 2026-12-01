@@ -77,6 +77,7 @@ urlpatterns = [
     path('<int:pk>/export/vtt-words/', views.export_vtt_words, name='export-vtt-words'),
     path('<int:pk>/export/srt/', views.export_srt, name='export-srt'),
     path('<int:pk>/export/csv/', views.export_csv, name='export-csv'),
+    path('<int:pk>/export/ods/', views.export_ods, name='export-ods'),
     path('<int:pk>/export/ohd/', views.export_ohd, name='export-ohd'),
     path('<int:pk>/export/tei/', views.export_tei, name='export-tei'),
     path('<int:pk>/export/pdf/', views.export_pdf, name='export-pdf'),

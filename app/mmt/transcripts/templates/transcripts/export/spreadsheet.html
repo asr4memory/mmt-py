@@ -16,6 +16,15 @@
                     {% translate "One row per segment with start, end, speaker and text, in the format of RFC 4180, for spreadsheets." %}
                 </dd>
             </div>
+            <div class="description-list__row">
+                <dt>
+                    <a class="button-link button-link--block"
+                       href="{% url 'transcripts:export-ods' transcript.id %}">{% translate "OpenDocument Spreadsheet (.ods)" %}</a>
+                </dt>
+                <dd>
+                    {% translate "One row per segment with start, end, speaker and text. Start and end are time values the spreadsheet can calculate with. Opens without an import dialog in LibreOffice Calc and Excel." %}
+                </dd>
+            </div>
         </dl>
     </div>
 {% endblock export_content %}
