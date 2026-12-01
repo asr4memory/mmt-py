@@ -3,8 +3,9 @@ import io
 
 import pytest
 
-from mmt.transcripts.exporters import export_to_ohd
+from mmt.transcripts.exporters import export_to_ohd, export_to_ohd_ods
 from mmt.transcripts.normalize import normalize_content
+from mmt.transcripts.tests.ods_cells import ods_rows
 
 
 def rows(transcript, *, pause_markers):
@@ -128,4 +129,22 @@ def test_without_pause_markers_no_pause_is_marked(export_content):
     assert [row[2] for row in rows(transcript, pause_markers=False)[1:]] == [
         'Eins',
         'Zwei',
+    ]
+
+
+@pytest.mark.parametrize('pause_markers', [True, False])
+def test_the_ods_file_has_the_rows_of_the_tab_separated_file_as_text_cells(
+    export_content, pause_markers
+):
+    transcript = transcript_of(
+        export_content,
+        [(0.0, 1.0, 'Eins'), (3.5, 4.0, 'Zwei')],
+        [(4.1, 5.0, 'Drei')],
+    )
+
+    cells = ods_rows(export_to_ohd_ods(transcript, pause_markers=pause_markers))
+
+    assert cells == [
+        [('string', value) for value in row]
+        for row in rows(transcript, pause_markers=pause_markers)
     ]

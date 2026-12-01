@@ -1,4 +1,5 @@
-"""Export for the import into Oral-History.Digital: one tab-separated row per segment.
+"""Export for the import into Oral-History.Digital: one row per segment, as a
+tab-separated file or as an OpenDocument spreadsheet.
 
 Each row holds a start timecode, the speaker name and the text. The format
 has no end times, so pauses are written into the text as <pN> markers.
@@ -7,29 +8,47 @@ has no end times, so pauses are written into the text as <pN> markers.
 import csv
 import io
 
+from mmt.transcripts.exporters.opendocument import Column, spreadsheet
 from mmt.transcripts.exporters.speakers import speaker_labels_by_id
 from mmt.transcripts.exporters.timecode import hhmmssmmm
 from mmt.transcripts.exporters.words import word_text
 from mmt.transcripts.mmt_schema import Transcript, Word
 
 PAUSE_THRESHOLD = 2.0
+HEADER = ['IN', 'SPEAKER', 'TRANSCRIPT']
 
 
 def export_to_ohd(transcript: Transcript, *, pause_markers: bool) -> bytes:
+    output = io.StringIO(newline='')
+    writer = csv.writer(output, delimiter='\t')
+    writer.writerow(HEADER)
+    writer.writerows(_rows(transcript, pause_markers=pause_markers))
+
+    return output.getvalue().encode('utf-8')
+
+
+def export_to_ohd_ods(transcript: Transcript, *, pause_markers: bool) -> bytes:
+    # The timecode is a text cell, because Oral-History.Digital reads it as text.
+    columns = [
+        Column(HEADER[0], '3cm'),
+        Column(HEADER[1], '4cm'),
+        Column(HEADER[2], '15cm', wrap=True),
+    ]
+    return spreadsheet(columns, _rows(transcript, pause_markers=pause_markers))
+
+
+def _rows(transcript: Transcript, *, pause_markers: bool) -> list[list[str]]:
     speaker_labels = speaker_labels_by_id(transcript)
     texts = _segment_texts(transcript, pause_markers=pause_markers)
 
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, delimiter='\t')
-    writer.writerow(['IN', 'SPEAKER', 'TRANSCRIPT'])
-
-    for segment, text in zip(transcript.segments, texts, strict=True):
-        speaker = (
-            speaker_labels[segment.speakerId] if segment.speakerId is not None else ''
-        )
-        writer.writerow([hhmmssmmm(segment.start), speaker, text])
-
-    return output.getvalue().encode('utf-8')
+    return [
+        [
+            hhmmssmmm(segment.start),
+            speaker_labels[segment.speakerId] if segment.speakerId is not None else '',
+            text,
+        ]
+        for segment, text in zip(transcript.segments, texts, strict=True)
+    ]
 
 
 def _segment_texts(transcript: Transcript, *, pause_markers: bool) -> list[str]:

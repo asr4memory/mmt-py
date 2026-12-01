@@ -1,13 +1,9 @@
 import io
-import xml.etree.ElementTree as ET
 import zipfile
 
 from mmt.transcripts.exporters import export_to_ods
 from mmt.transcripts.mmt_schema import validate_mmt_content
-
-OFFICE = '{urn:oasis:names:tc:opendocument:xmlns:office:1.0}'
-TABLE = '{urn:oasis:names:tc:opendocument:xmlns:table:1.0}'
-TEXT = '{urn:oasis:names:tc:opendocument:xmlns:text:1.0}'
+from mmt.transcripts.tests.ods_cells import ods_rows
 
 
 def package(transcript):
@@ -15,23 +11,7 @@ def package(transcript):
 
 
 def rows(transcript):
-    """Each row as a list of (value type, value) pairs, one per cell."""
-    content = ET.fromstring(package(transcript).read('content.xml'))
-    return [
-        [_cell(cell) for cell in row.iter(f'{TABLE}table-cell')]
-        for row in content.iter(f'{TABLE}table-row')
-    ]
-
-
-def _cell(cell):
-    value_type = cell.get(f'{OFFICE}value-type')
-    if value_type == 'float':
-        return ('float', cell.get(f'{OFFICE}value'))
-    if value_type == 'time':
-        return ('time', cell.get(f'{OFFICE}time-value'))
-    if value_type == 'string':
-        return ('string', ''.join(cell.find(f'{TEXT}p').itertext()))
-    return (None, '')
+    return ods_rows(export_to_ods(transcript))
 
 
 def test_the_package_starts_with_the_uncompressed_mimetype(export_transcript):

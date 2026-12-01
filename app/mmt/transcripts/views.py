@@ -28,6 +28,7 @@ from mmt.transcripts.exporters import (
     export_to_mmt,
     export_to_ods,
     export_to_ohd,
+    export_to_ohd_ods,
     export_to_pdf,
     export_to_srt,
     export_to_tei,
@@ -300,6 +301,19 @@ def export_ohd(request: HttpRequest, pk: int) -> HttpResponse:
         partial(export_to_ohd, pause_markers=pause_markers),
         'csv',
         'text/tab-separated-values; charset=utf-8',
+    )
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_ohd_ods(request: HttpRequest, pk: int) -> HttpResponse:
+    pause_markers = 'pause_markers' in request.GET
+    return _export(
+        request,
+        pk,
+        partial(export_to_ohd_ods, pause_markers=pause_markers),
+        'ods',
+        'application/vnd.oasis.opendocument.spreadsheet',
     )
 
 

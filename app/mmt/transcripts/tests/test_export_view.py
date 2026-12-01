@@ -4,7 +4,9 @@ specs/2026-07-30-transcript-export.md under "Tests".
 The stored content and all six formats are covered here.
 """
 
+import io
 import json
+import zipfile
 from http import HTTPStatus
 
 import pytest
@@ -197,6 +199,25 @@ def test_ods_export_is_a_spreadsheet_download(client, alice, transcript):
         response['Content-Disposition'] == 'attachment; filename="test_transcript.ods"'
     )
     assert response.content.startswith(b'PK')
+
+
+def test_ohd_ods_export_is_a_spreadsheet_download(
+    client, alice, transcript_with_a_pause
+):
+    client.force_login(alice)
+
+    response = client.get(
+        f'/transcripts/{transcript_with_a_pause.pk}/export/ohd/ods/?pause_markers=on'
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'application/vnd.oasis.opendocument.spreadsheet'
+    assert (
+        response['Content-Disposition'] == 'attachment; filename="test_transcript.ods"'
+    )
+    assert b'&lt;p2&gt;' in zipfile.ZipFile(io.BytesIO(response.content)).read(
+        'content.xml'
+    )
 
 
 def test_tei_export_is_an_xml_download_describing_the_uploaded_file(

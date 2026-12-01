@@ -79,6 +79,7 @@ urlpatterns = [
     path('<int:pk>/export/csv/', views.export_csv, name='export-csv'),
     path('<int:pk>/export/ods/', views.export_ods, name='export-ods'),
     path('<int:pk>/export/ohd/', views.export_ohd, name='export-ohd'),
+    path('<int:pk>/export/ohd/ods/', views.export_ohd_ods, name='export-ohd-ods'),
     path('<int:pk>/export/tei/', views.export_tei, name='export-tei'),
     path('<int:pk>/export/pdf/', views.export_pdf, name='export-pdf'),
     path('<int:pk>/export/entities/', views.export_entities, name='export-entities'),

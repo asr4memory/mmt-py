@@ -8,7 +8,7 @@
           action="{% url 'transcripts:export-ohd' transcript.id %}"
           class="stack stack--small u-mt">
         <p class="u-ll">
-            {% translate "One row per segment with start time, speaker and text. The columns are separated by tabs, not commas, although the file extension is .csv, because Oral-History.Digital imports this form." %}
+            {% translate "One row per segment with start time, speaker and text, as a tab-separated file or as an OpenDocument spreadsheet. In the tab-separated file, the columns are separated by tabs, not commas, although the file extension is .csv, because Oral-History.Digital imports this form." %}
         </p>
         <div class="stack stack--tiny">
             <p class="u-font-small u-color-muted">{% translate "Example with pause markers:" %}</p>
@@ -23,8 +23,13 @@
             {# A literal in a template tag is not escaped, so the marker is written as entities. #}
             <span>{% blocktranslate with marker="&lt;p3&gt;" %}Mark pauses of two seconds or longer, for example {{ marker }} for a pause of three seconds{% endblocktranslate %}</span>
         </label>
-        <div>
+        <div class="cluster">
             <button type="submit" class="button button--primary">{% translate "Download CSV (tab-separated)" %}</button>
+            <button type="submit"
+                    class="button button--primary"
+                    formaction="{% url 'transcripts:export-ohd-ods' transcript.id %}">
+                {% translate "Download ODS" %}
+            </button>
         </div>
     </form>
 {% endblock export_content %}
