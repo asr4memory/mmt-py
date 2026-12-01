@@ -8,7 +8,7 @@ from django.utils import translation
 from mmt.transcripts.exporters import export_to_pdf
 from mmt.transcripts.exporters.document import Layout
 from mmt.transcripts.exporters.pdf import render_pdf_html
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 
 ARGUMENTS = {
     'label': 'Interview mit Alice',
@@ -84,7 +84,7 @@ def test_the_segment_layout_shows_each_time_range(export_transcript):
 
 def test_the_document_language_is_the_transcript_language(export_content):
     export_content['language'] = 'en'
-    transcript = validate_mmt_content(export_content)
+    transcript = parse_mmt_content(export_content)
 
     with translation.override('de'):
         html = render_pdf_html(transcript, **ARGUMENTS)
@@ -95,6 +95,6 @@ def test_the_document_language_is_the_transcript_language(export_content):
 
 def test_a_null_language_omits_the_language(export_content):
     export_content['language'] = None
-    html = render_pdf_html(validate_mmt_content(export_content), **ARGUMENTS)
+    html = render_pdf_html(parse_mmt_content(export_content), **ARGUMENTS)
 
     assert 'Language' not in html

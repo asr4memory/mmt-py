@@ -285,7 +285,7 @@ changing.
 - **Main flow:**
   1. The editor posts the content including the `redactions` map and each word's
      `redactionId` to the existing update route.
-  2. The backend validates it with `validate_mmt_content`, which now also checks
+  2. The backend validates it with `parse_mmt_content`, which now also checks
      that every `redactionId` resolves and that every redaction is referenced by
      at least one word.
   3. The backend stores the content and the editor clears its unsaved state.
@@ -635,14 +635,14 @@ Redaction identifiers use the existing scheme with the prefix `red`:
   result. Whisper input never carries redactions, and there is no lenient input
   path for them.
 - `normalize_content` gains nothing. Content that already carries
-  `format: "mmt-transcript"` goes through `validate_mmt_content` unchanged, so a
+  `format: "mmt-transcript"` goes through `parse_mmt_content` unchanged, so a
   document stored before `redactions` existed is reported as invalid rather than
   repaired. That is intended; such rows are deleted.
 - `apply_mention_spans` clears and rebuilds `mentionId` and `mentions`. It must
   leave `redactionId` and `redactions` untouched, so a named-entity re-run does
   not discard editorial marks. This is a test, not new code — the function only
   touches the mention keys today.
-- `validate_mmt_content`, `detail_json` and `update_json` need no change; the
+- `parse_mmt_content`, `detail_json` and `update_json` need no change; the
   new fields ride along in the content.
 
 ### Frontend

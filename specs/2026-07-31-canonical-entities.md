@@ -334,7 +334,7 @@ reaches the database until the user saves (UC-16).
 - **Main flow:**
   1. The editor posts the content including the `entities` map and each
      mention's `entityId` to the existing update route.
-  2. The backend validates it with `validate_mmt_content`, which also checks
+  2. The backend validates it with `parse_mmt_content`, which also checks
      the entity invariants below, and stores the validated model.
   3. The editor clears its unsaved state, including the register's.
 - **Alternative flow A — a change to the register or to a link is the only

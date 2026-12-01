@@ -2,7 +2,7 @@ import csv
 import io
 
 from mmt.transcripts.exporters import export_to_csv
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 
 
 def rows(transcript):
@@ -34,7 +34,7 @@ def test_the_file_is_utf8_without_a_byte_order_mark(export_transcript):
 
 def test_a_text_with_a_comma_and_a_quotation_mark_is_quoted(export_content):
     export_content['segments'][2]['words'][0]['word'] = 'Er sagte "ja",'
-    transcript = validate_mmt_content(export_content)
+    transcript = parse_mmt_content(export_content)
 
     result = export_to_csv(transcript).decode('utf-8')
 

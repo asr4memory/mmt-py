@@ -2,7 +2,7 @@ import datetime
 import xml.etree.ElementTree as ET
 
 from mmt.transcripts.exporters import export_to_tei
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 
 TEI = '{http://www.tei-c.org/ns/1.0}'
 XML_ID = '{http://www.w3.org/XML/1998/namespace}id'
@@ -71,7 +71,7 @@ def test_the_language_is_declared(export_transcript):
 
 def test_a_null_language_omits_the_language_declarations(export_content):
     export_content['language'] = None
-    root = parsed(validate_mmt_content(export_content))
+    root = parsed(parse_mmt_content(export_content))
 
     assert root.get(XML_LANG) is None
     assert root.find(f'.//{TEI}langUsage') is None
@@ -92,7 +92,7 @@ def test_no_speakers_omits_the_participant_list(export_content):
         segment['speakerId'] = None
         for word in segment['words']:
             word['speakerId'] = None
-    root = parsed(validate_mmt_content(export_content))
+    root = parsed(parse_mmt_content(export_content))
 
     assert root.find(f'.//{TEI}particDesc') is None
 
@@ -124,7 +124,7 @@ def test_a_segment_not_starting_at_zero_still_has_the_origin(export_content):
     export_content['mentions'] = {}
     export_content['entities'] = {}
     export_content['redactions'] = {}
-    timeline = parsed(validate_mmt_content(export_content)).find(f'.//{TEI}timeline')
+    timeline = parsed(parse_mmt_content(export_content)).find(f'.//{TEI}timeline')
 
     whens = timeline.findall(f'{TEI}when')
     assert [when.get(XML_ID) for when in whens] == ['t0', 't1', 't2']
@@ -147,7 +147,7 @@ def test_every_segment_is_an_utterance(export_transcript):
 def test_markup_characters_are_escaped_by_the_serialiser(export_content):
     export_content['speakers'][0]['name'] = 'A & <B>'
     export_content['segments'][0]['words'][0]['word'] = '<Hi>'
-    result = exported(validate_mmt_content(export_content))
+    result = exported(parse_mmt_content(export_content))
 
     assert b'A &amp; &lt;B&gt;' in result
     root = ET.fromstring(result)

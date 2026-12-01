@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from pydantic import ValidationError
 
 from mmt.projects.use_cases import create_project
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 from mmt.transcripts.models import EntityExtractionJob, Transcript
 from mmt.transcripts.tasks import (
     enrich_transcript,
@@ -214,7 +214,7 @@ def test_store_entities_creates_the_enriched_transcript(transcript, job):
     # Content is persisted as canonical mmt: each span is materialised into a
     # mention the covered words point at. Mention ids are minted, so the test
     # asserts the structure rather than an exact dict.
-    assert enriched.content == validate_mmt_content(enriched.content).model_dump()
+    assert enriched.content == parse_mmt_content(enriched.content).model_dump()
     mentions = enriched.content['mentions']
     assert [(m['type'], m['score']) for m in mentions.values()] == [('PER', 0.93)]
     [mention_id] = mentions

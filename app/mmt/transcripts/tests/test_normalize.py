@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 from mmt.transcripts.normalize import normalize_content
 
 
@@ -42,7 +42,7 @@ def test_adds_format_and_version():
 def test_returns_validated_transcript():
     # normalize_content returns a Transcript that re-dumps to conforming content.
     result = normalize_content(whisper_input())
-    validate_mmt_content(result.model_dump())
+    parse_mmt_content(result.model_dump())
 
 
 def test_mints_unique_prefixed_ids():

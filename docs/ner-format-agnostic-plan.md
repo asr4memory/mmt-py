@@ -98,7 +98,7 @@ Deployable: nothing calls the new endpoint yet.
   `mentions[id] = {label, score}`, set `mentionId` on words `start..end`.
 - Tests first: `test_extract_mentions.py` becomes
   `test_apply_mention_spans.py`; update `test_tasks.py`.
-- Strict `validate_mmt_content` before persisting stays — now the only
+- Strict `parse_mmt_content` before persisting stays — now the only
   validation in the pipeline.
 - This slice implements the pending "real NER confidences" item:
   `Mention.score` becomes real data instead of the 1.0 placeholder.

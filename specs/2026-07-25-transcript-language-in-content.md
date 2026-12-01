@@ -59,7 +59,7 @@ if not isinstance(language, str):
     language = None
 ```
 
-and adds `'language': language` to the result dict before `validate_mmt_content`.
+and adds `'language': language` to the result dict before `parse_mmt_content`.
 WhisperX output carries a top-level `language`, so this is the same path for an
 ASR result and a manual whisper paste. `validate_whisper_input` is unchanged;
 the language is not required on the input side.
@@ -104,7 +104,7 @@ the language is not shown in the transcript list.
 ### Endpoints
 
 `detail_json` returns `transcript.content`, which now includes `language`, and
-`update_json` validates the incoming content with `validate_mmt_content`, which
+`update_json` validates the incoming content with `parse_mmt_content`, which
 accepts the optional field. Neither view changes.
 
 ### Frontend

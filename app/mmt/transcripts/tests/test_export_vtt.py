@@ -1,7 +1,7 @@
 import pytest
 
 from mmt.transcripts.exporters import export_to_vtt, export_to_vtt_words
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 
 
 def exported(transcript):
@@ -15,7 +15,7 @@ def markup_transcript(export_content):
     export_content['speakers'][0]['name'] = 'A & B <boss>'
     export_content['segments'][0]['words'][0]['word'] = '<Hi>'
     export_content['segments'][0]['words'][1]['word'] = '&'
-    return validate_mmt_content(export_content)
+    return parse_mmt_content(export_content)
 
 
 def test_returns_utf8_bytes(export_transcript):

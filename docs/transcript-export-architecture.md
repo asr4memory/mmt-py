@@ -25,7 +25,7 @@ Export is the layer that drops what a particular consumer does not need.
                      |   (mmt-transcript JSON) |
                      +------------+------------+
                                   |
-                     validate_mmt_content()
+                     parse_mmt_content()
                                   |
                      +------------v------------+
                      |  mmt_schema.Transcript  |
@@ -180,7 +180,7 @@ when it does; the two kinds coexist.
 
 ## Exporters read the validated model, not the raw dict
 
-The view calls `validate_mmt_content` and hands the resulting
+The view calls `parse_mmt_content` and hands the resulting
 `mmt_schema.Transcript` to the exporter. The raw `content` dict never reaches an
 exporter.
 
@@ -196,7 +196,7 @@ building the nested model tree out of the stored dict is what pydantic's
 validation does; there is no cheaper construction that also converts the
 segments and words.
 
-It is `validate_mmt_content` and not `normalize_content` because every path that
+It is `parse_mmt_content` and not `normalize_content` because every path that
 writes `Transcript.content` validates first and stores the resulting model's
 dump, so the stored content is an mmt-transcript document already. Normalising
 on read would carry an upgrade path for content nothing produces any more, and

@@ -1,5 +1,5 @@
 from mmt.transcripts.exporters import export_to_srt
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 
 
 def exported(transcript):
@@ -56,7 +56,7 @@ def test_a_redacted_word_is_the_marker(export_transcript):
 def test_markup_characters_are_not_escaped(export_content):
     export_content['speakers'][0]['name'] = 'A & B'
     export_content['segments'][0]['words'][0]['word'] = '<Hi>'
-    transcript = validate_mmt_content(export_content)
+    transcript = parse_mmt_content(export_content)
 
     # SubRip text is plain text, so the transcript's characters are written
     # as they stand.

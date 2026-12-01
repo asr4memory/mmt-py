@@ -4,7 +4,7 @@ import zipfile
 
 from mmt.transcripts.exporters.document import Layout, build_document
 from mmt.transcripts.exporters.opendocument import text_document
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 
 OFFICE = '{urn:oasis:names:tc:opendocument:xmlns:office:1.0}'
 STYLE = '{urn:oasis:names:tc:opendocument:xmlns:style:1.0}'
@@ -82,6 +82,6 @@ def test_the_metadata_holds_the_title_and_the_language(export_transcript):
 
 def test_markup_characters_in_the_text_are_kept(export_content):
     export_content['segments'][2]['words'][0]['word'] = '<Er> & "sie",'
-    transcript = validate_mmt_content(export_content)
+    transcript = parse_mmt_content(export_content)
 
     assert paragraphs(transcript, Layout.TEXT)[-1] == [(None, '<Er> & "sie", schön.')]

@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from mmt.celery import app as celery_app
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 from mmt.transcripts.models import (
     EntityExtractionJob,
     Transcript,
@@ -62,7 +62,7 @@ def store_entities(results: list[list[dict]], job_id: int, content: dict) -> Non
     """Store the NER worker's spans as a new transcript."""
     try:
         merged = apply_mention_spans(content, results, speaker_turn_batches(content))
-        merged = validate_mmt_content(merged).model_dump()
+        merged = parse_mmt_content(merged).model_dump()
     except pydantic.ValidationError as exc:
         EntityExtractionJob.objects.filter(pk=job_id).update(
             status=EntityExtractionJob.FAILED, error=f'ValidationError: {exc}'

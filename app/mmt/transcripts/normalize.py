@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from .mmt_schema import Transcript, validate_mmt_content
+from .mmt_schema import Transcript, parse_mmt_content
 
 # Single source of truth for speaker colours (currently mirrored in the Vue
 # store's SPEAKER_COLORS). Once content is born enriched, the frontend should
@@ -29,7 +29,7 @@ def normalize_content(content: dict) -> Transcript:
         ``.model_dump()``.
     """
     if content.get('format') == 'mmt-transcript':
-        return validate_mmt_content(content)
+        return parse_mmt_content(content)
 
     return _whisper_to_mmt(content)
 
@@ -165,4 +165,4 @@ def _whisper_to_mmt(whisper: dict) -> Transcript:
         'segments': segments,
     }
     # The oracle: the transform is correct iff its output conforms.
-    return validate_mmt_content(result)
+    return parse_mmt_content(result)

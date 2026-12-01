@@ -249,8 +249,8 @@ class Transcript(BaseModel):
         return self
 
 
-def validate_mmt_content(content) -> Transcript:
-    """Strictly validate our own mmt-transcript format (version 1).
+def parse_mmt_content(content) -> Transcript:
+    """Parse our own mmt-transcript format (version 1) strictly into a Transcript.
 
     Structure, types, enums, the colour format, and the relational invariants
     are all expressed on the Pydantic models above. This guards data the

@@ -270,7 +270,7 @@ the two disagree, the format reference is wrong and both are fixed together.
   2. The system reads the export options from the query string, taking the
      default for every parameter that is absent.
   3. The system parses the stored content into a `Transcript` model with
-     `validate_mmt_content`. Every path that writes `Transcript.content` stores
+     `parse_mmt_content`. Every path that writes `Transcript.content` stores
      the model's own dump, so the stored content is an mmt-transcript document
      at all times and the export does not migrate it. The result is not saved.
   4. If the request asked to omit speaker names, the system clears the speakers
@@ -549,7 +549,7 @@ Not the raw content dict and not the Django model. Typed attribute access is the
 point: an exporter that reads `segment.start` cannot silently produce `None` for
 a key that a raw dict would happily return.
 
-The view produces that model with `validate_mmt_content(transcript.content)`.
+The view produces that model with `parse_mmt_content(transcript.content)`.
 The call is a parse, not a guard: an exporter reads attributes, and building the
 nested model tree from the stored dict is what pydantic's validation does. It is
 not `normalize_content`, because the export reads content the backend itself

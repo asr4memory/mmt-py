@@ -12,7 +12,7 @@ from django.contrib.messages.test import MessagesTestMixin
 from django.test import TestCase
 
 from mmt.projects.use_cases import create_project
-from mmt.transcripts.mmt_schema import validate_mmt_content
+from mmt.transcripts.mmt_schema import parse_mmt_content
 from mmt.transcripts.models import Transcript
 from mmt.uploaded_files.models import UploadedFile
 
@@ -690,14 +690,14 @@ def test_update_keeps_a_label_written_during_the_request(client, editable_transc
     """
     user, transcript = editable_transcript
     client.force_login(user)
-    real_validate = validate_mmt_content
+    real_validate = parse_mmt_content
 
     def rename_then_validate(content):
         Transcript.objects.filter(pk=transcript.pk).update(label='Renamed')
         return real_validate(content)
 
     with mock.patch(
-        'mmt.transcripts.views.validate_mmt_content', side_effect=rename_then_validate
+        'mmt.transcripts.views.parse_mmt_content', side_effect=rename_then_validate
     ):
         response = post_content(client, transcript, content_with_entity())
 
