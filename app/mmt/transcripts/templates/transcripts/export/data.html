@@ -3,8 +3,8 @@
 {% block title %}{% translate "Process automatically" %} | {{ transcript.label }} | {{ block.super }}{% endblock %}
 {% block export_content %}
     <h1>{% translate "Process automatically" %}</h1>
-    <p class="u-ll u-mt-small">{% translate "For your own scripts and research tools." %}</p>
     {% include "transcripts/export/_ai_generated_notice.html" %}
+    <p class="u-ll u-mt-small">{% translate "For your own scripts and research tools." %}</p>
     <div class="description-list-wrapper u-mt">
         <dl class="description-list description-list--columns">
             <div class="description-list__row">

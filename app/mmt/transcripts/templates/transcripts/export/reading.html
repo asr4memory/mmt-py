@@ -3,8 +3,8 @@
 {% block title %}{% translate "Read and share" %} | {{ transcript.label }} | {{ block.super }}{% endblock %}
 {% block export_content %}
     <h1>{% translate "Read and share" %}</h1>
-    <p class="u-ll u-mt-small">{% translate "A reading version that cannot be edited." %}</p>
     {% include "transcripts/export/_ai_generated_notice.html" %}
+    <p class="u-ll u-mt-small">{% translate "A reading version that cannot be edited." %}</p>
     <form method="get" class="stack stack--small u-mt">
         {% include "transcripts/export/_layout_fieldset.html" %}
         <div class="cluster">

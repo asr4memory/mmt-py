@@ -3,8 +3,8 @@
 {% block title %}{% translate "Correct and edit" %} | {{ transcript.label }} | {{ block.super }}{% endblock %}
 {% block export_content %}
     <h1>{% translate "Correct and edit" %}</h1>
-    <p class="u-ll u-mt-small">{% translate "For revising in Word, LibreOffice or TextEdit." %}</p>
     {% include "transcripts/export/_ai_generated_notice.html" %}
+    <p class="u-ll u-mt-small">{% translate "For revising in Word, LibreOffice or TextEdit." %}</p>
     <form method="get" class="stack stack--small u-mt">
         {% include "transcripts/export/_layout_fieldset.html" %}
         <div class="cluster">
