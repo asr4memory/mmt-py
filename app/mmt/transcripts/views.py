@@ -15,6 +15,8 @@ from django.http import (
 )
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.translation import get_language, gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import (
     require_GET,
@@ -452,12 +454,22 @@ def export_pdf(request: HttpRequest, pk: int) -> HttpResponse:
 
     content = parse_mmt_content(transcript.content)
 
+    metadata = [
+        (gettext('Project'), uploaded_file.project.title),
+        (gettext('Filename'), uploaded_file.filename),
+        (
+            gettext('Created at'),
+            date_format(timezone.localtime(transcript.created_at), 'SHORT_DATE_FORMAT'),
+        ),
+    ]
+    if content.language is not None:
+        metadata.append((gettext('Language'), content.language))
+
     data = export_to_pdf(
         content,
-        label=transcript.label,
-        project_title=uploaded_file.project.title,
-        filename=uploaded_file.filename,
-        created_at=transcript.created_at,
+        title=transcript.label,
+        metadata=metadata,
+        metadata_language=get_language(),
         layout=form.selected_layout,
     )
     response = HttpResponse(data, content_type='application/pdf')

@@ -1,9 +1,7 @@
-import datetime
 import re
 import zlib
 
 import pytest
-from django.utils import translation
 
 from mmt.transcripts.exporters import export_to_pdf
 from mmt.transcripts.exporters.document import Layout
@@ -11,10 +9,9 @@ from mmt.transcripts.exporters.pdf import render_pdf_html
 from mmt.transcripts.mmt_schema import parse_mmt_content
 
 ARGUMENTS = {
-    'label': 'Interview mit Alice',
-    'project_title': 'Oral History',
-    'filename': 'interview.wav',
-    'created_at': datetime.datetime(2026, 10, 18, 9, 30, tzinfo=datetime.UTC),
+    'title': 'Interview mit Alice',
+    'metadata': [('Project', 'Oral History'), ('Filename', 'interview.wav')],
+    'metadata_language': 'en',
     'layout': Layout.TURNS,
 }
 
@@ -54,10 +51,8 @@ def _decompressed(stream: bytes) -> bytes:
 def test_the_title_block_names_the_transcript_and_its_source(html):
     assert '<h1>Interview mit Alice</h1>' in html
     assert 'Oral History' in html
+    assert '<dt>Project</dt>' in html
     assert 'interview.wav' in html
-    # SHORT_DATE_FORMAT of the default language, English.
-    assert '10/18/2026' in html
-    assert 'Language' in html
 
 
 def test_every_turn_shows_its_start_speaker_and_text(html):
@@ -86,15 +81,7 @@ def test_the_document_language_is_the_transcript_language(export_content):
     export_content['language'] = 'en'
     transcript = parse_mmt_content(export_content)
 
-    with translation.override('de'):
-        html = render_pdf_html(transcript, **ARGUMENTS)
+    html = render_pdf_html(transcript, **{**ARGUMENTS, 'metadata_language': 'de'})
 
     assert '<html lang="en">' in html
     assert '<dl class="meta" lang="de">' in html
-
-
-def test_a_null_language_omits_the_language(export_content):
-    export_content['language'] = None
-    html = render_pdf_html(parse_mmt_content(export_content), **ARGUMENTS)
-
-    assert 'Language' not in html

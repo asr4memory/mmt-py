@@ -1,10 +1,9 @@
-{% load i18n %}
-{% get_current_language as LANGUAGE_CODE %}
+{# A Jinja2 template, rendered by exporters/pdf.py. #}
 <!DOCTYPE html>
 <html{% if language %} lang="{{ language }}"{% endif %}>
     <head>
         <meta charset="utf-8">
-        <title>{{ label }}</title>
+        <title>{{ title }}</title>
         <style>
     @font-face {
       font-family: "Noto Sans";
@@ -86,27 +85,15 @@
         </style>
     </head>
     <body>
-        <h1>{{ label }}</h1>
+        <h1>{{ title }}</h1>
         {# The labels are in the interface language, the transcript may not be. #}
-        <dl class="meta" lang="{{ LANGUAGE_CODE }}">
-            <dt>{% translate "Project" %}</dt>
-            <dd>
-                {{ project_title }}
-            </dd>
-            <dt>{% translate "Filename" %}</dt>
-            <dd>
-                {{ filename }}
-            </dd>
-            <dt>{% translate "Created at" %}</dt>
-            <dd>
-                {{ created_at|date:"SHORT_DATE_FORMAT" }}
-            </dd>
-            {% if language %}
-                <dt>{% translate "Language" %}</dt>
+        <dl class="meta" lang="{{ metadata_language }}">
+            {% for name, value in metadata %}
+                <dt>{{ name }}</dt>
                 <dd>
-                    {{ language }}
+                    {{ value }}
                 </dd>
-            {% endif %}
+            {% endfor %}
         </dl>
         {% for block in blocks %}
             <section class="block">

@@ -4,6 +4,7 @@ specs/2026-07-30-transcript-export.md under "Tests".
 The stored content and all six formats are covered here.
 """
 
+import datetime
 import io
 import json
 import zipfile
@@ -358,6 +359,33 @@ def test_pdf_export_passes_the_layout(client, alice, transcript, query, layout):
         client.get(f'/transcripts/{transcript.pk}/export/pdf/{query}')
 
     assert export.call_args.kwargs['layout'] == layout
+
+
+@pytest.mark.parametrize(
+    ('language', 'language_row'), [('de', [('Language', 'de')]), (None, [])]
+)
+def test_pdf_export_passes_the_translated_metadata(
+    client, alice, make_transcript, export_content, language, language_row
+):
+    export_content['language'] = language
+    transcript = make_transcript(alice, export_content)
+    Transcript.objects.filter(pk=transcript.pk).update(
+        created_at=datetime.datetime(2026, 10, 18, 9, 30, tzinfo=datetime.UTC)
+    )
+    client.force_login(alice)
+
+    with patch('mmt.transcripts.views.export_to_pdf', return_value=b'%PDF-') as export:
+        client.get(f'/transcripts/{transcript.pk}/export/pdf/')
+
+    assert export.call_args.kwargs['title'] == 'Test transcript'
+    assert export.call_args.kwargs['metadata'] == [
+        ('Project', 'Test project'),
+        ('Filename', 'test_file.mp4'),
+        # SHORT_DATE_FORMAT of the default language, English.
+        ('Created at', '10/18/2026'),
+        *language_row,
+    ]
+    assert export.call_args.kwargs['metadata_language'] == 'en'
 
 
 def test_pdf_export_rejects_the_text_only_layout(client, alice, transcript):
