@@ -1,0 +1,106 @@
+{# A Jinja2 template, rendered by mmt/export/pdf.py. #}
+<!DOCTYPE html>
+<html{% if language %} lang="{{ language }}"{% endif %}>
+    <head>
+        <meta charset="utf-8">
+        <title>{{ title }}</title>
+        <style>
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("NotoSans-Regular.ttf");
+    }
+    @font-face {
+      font-family: "Noto Sans";
+      font-weight: bold;
+      src: url("NotoSans-Bold.ttf");
+    }
+    @font-face {
+      font-family: "Noto Sans";
+      font-style: italic;
+      src: url("NotoSans-Italic.ttf");
+    }
+    @font-face {
+      font-family: "Noto Serif";
+      src: url("NotoSerif-Regular.ttf");
+    }
+    @page {
+      margin: 2cm;
+      size: A4;
+      @top-center {
+        color: #555;
+        content: string(label);
+        font-size: 9pt;
+      }
+      @bottom-center {
+        color: #555;
+        content: counter(page) " / " counter(pages);
+        font-size: 9pt;
+      }
+    }
+    @page :first {
+      @top-center {
+        content: none;
+      }
+    }
+    body {
+      color: black;
+      font-family: "Noto Sans", sans-serif;
+      font-size: 10pt;
+      line-height: 1.5;
+    }
+    h1 {
+      font-size: 14pt;
+      margin: 0 0 0.5rlh;
+      string-set: label content();
+    }
+    .meta {
+      color: #555;
+      display: grid;
+      gap: 0 1em;
+      grid-template-columns: max-content 1fr;
+      margin: 0 0 1.5rlh;
+    }
+    .meta dt {
+      font-weight: bold;
+    }
+    .meta dd {
+      margin: 0;
+    }
+    .block {
+      break-inside: avoid;
+      margin: 0 0 1rlh;
+    }
+    .block p {
+      font-family: "Noto Serif", serif;
+      font-size: 12pt;
+      margin: 0;
+    }
+    /* The speaker and the time lines consist of styled spans only, so they
+       are set in the sans-serif font, the text in the serif font. */
+    .block strong,
+    .block em {
+      font-family: "Noto Sans", sans-serif;
+      font-size: 10pt;
+    }
+        </style>
+    </head>
+    <body>
+        <h1>{{ title }}</h1>
+        {# The labels are in the interface language, the transcript may not be. #}
+        <dl class="meta" lang="{{ metadata_language }}">
+            {% for name, value in metadata %}
+                <dt>{{ name }}</dt>
+                <dd>
+                    {{ value }}
+                </dd>
+            {% endfor %}
+        </dl>
+        {% for block in blocks %}
+            <section class="block">
+                {% for paragraph in block %}
+                    <p>{% for span in paragraph %}{% if span.style == "bold" %}<strong>{{ span.text }}</strong>{% elif span.style == "italic" %}<em>{{ span.text }}</em>{% else %}{{ span.text }}{% endif %}{% endfor %}</p>
+                {% endfor %}
+            </section>
+        {% endfor %}
+    </body>
+</html>

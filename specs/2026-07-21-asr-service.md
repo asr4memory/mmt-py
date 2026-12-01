@@ -27,7 +27,7 @@ app drives from Celery.
 Like the NER service, the ASR service is **format-agnostic**. It returns
 whisperX's native output and knows nothing about the mmt-transcript format. The
 app already converts lenient Whisper/whisperX JSON into mmt content
-(`normalize_content` in [`app/mmt/transcripts/normalize.py`](../app/mmt/transcripts/normalize.py)),
+(`normalize_content` in [`app/mmt/transcript_format/normalize.py`](../app/mmt/transcript_format/normalize.py)),
 so the service output plugs straight into the existing ingest path.
 
 The one structural difference from NER: transcription of an hour of media takes

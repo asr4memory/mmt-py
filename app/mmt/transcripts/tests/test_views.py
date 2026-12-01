@@ -12,7 +12,7 @@ from django.contrib.messages.test import MessagesTestMixin
 from django.test import TestCase
 
 from mmt.projects.use_cases import create_project
-from mmt.transcripts.mmt_schema import parse_mmt_content
+from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.models import Transcript
 from mmt.uploaded_files.models import UploadedFile
 

@@ -347,7 +347,7 @@ Ownership is checked on the same path the detail view already uses:
 ### Structure of `Transcript.content`
 
 The mmt-transcript document, as defined in
-[`app/mmt/transcripts/mmt_schema.py`](../app/mmt/transcripts/mmt_schema.py) and
+[`app/mmt/transcript_format/schema.py`](../app/mmt/transcript_format/schema.py) and
 described in [`docs/mmt-transcript-format.md`](../docs/mmt-transcript-format.md).
 Relations here are containment and reference within one JSON document, not
 foreign keys.
@@ -472,7 +472,7 @@ everything the six share:
 def _export(
     request: HttpRequest,
     pk: int,
-    export: Callable[[mmt_schema.Transcript], bytes],
+    export: Callable[[schema.Transcript], bytes],
     extension: str,
     content_type: str,
 ) -> HttpResponse: ...
@@ -483,7 +483,7 @@ def export_vtt(request: HttpRequest, pk: int) -> HttpResponse:
     return _export(request, pk, export_to_vtt, 'vtt', 'text/vtt; charset=utf-8')
 ```
 
-The exporter parameter is annotated `mmt_schema.Transcript`, written through the
+The exporter parameter is annotated `schema.Transcript`, written through the
 module, because `views.py` already imports the Django model of the same name.
 
 `_export` performs UC-8: it loads the transcript, reads the options, parses the
@@ -493,10 +493,10 @@ The TEI and PDF views need values from the uploaded file, so they do not call
 `_export`: each performs the same steps itself and calls its exporter directly.
 
 Each exporter is named for its format, `export_to_<key>`, and re-exported from
-`exporters/__init__.py`, so `views.py` imports all six on one line:
+`export/__init__.py`, so `views.py` imports all six on one line:
 
 ```python
-from mmt.transcripts.exporters import export_to_csv, export_to_pdf, ...
+from mmt.export import export_to_csv, export_to_pdf, ...
 ```
 
 The names are distinct rather than six functions called `export`, so a function
@@ -539,7 +539,7 @@ anything.
 
 ### The exporter input
 
-An exporter takes the validated `mmt_schema.Transcript` and nothing else:
+An exporter takes the validated `schema.Transcript` and nothing else:
 
 ```python
 def export_to_whisperx(transcript: Transcript) -> bytes: ...
@@ -621,7 +621,7 @@ The mmt speaker, mention, entity and redaction maps are therefore untouched and
 unread. No format carries any of them, so a redacted word leaks nothing through
 them.
 
-The marker and the functions that apply it live in `exporters/words.py`, which
+The marker and the functions that apply it live in `export/words.py`, which
 every exporter reads a word's text through. They started in the whisperX exporter
 and moved there when the subtitle formats became the second and third callers.
 
@@ -665,7 +665,7 @@ and why the option is valid for every format: the exporters see nothing but a
 transcript that is a legal mmt-transcript document.
 
 ```python
-# mmt/transcripts/exporters/speakers.py
+# mmt/export/speakers.py
 def clear_speakers(transcript: Transcript) -> Transcript: ...
 ```
 
@@ -687,7 +687,7 @@ One helper module, since the two subtitle formats need the same arithmetic
 with different punctuation:
 
 ```python
-# mmt/transcripts/exporters/timecode.py
+# mmt/export/timecode.py
 def hhmmssmmm(seconds: float, *, millisecond_separator: str = '.') -> str:
     """Format seconds as HH:MM:SS.mmm. Hours are not truncated at 24 and are
     always at least two digits."""
@@ -894,7 +894,7 @@ Django template, the same approach as
 [`app/mmt/my_account/pdf.py`](../app/mmt/my_account/pdf.py):
 
 ```python
-# mmt/transcripts/exporters/pdf.py
+# mmt/export/pdf.py
 def export_to_pdf(transcript: Transcript, *, label, project_title, filename, created_at) -> bytes:
     from weasyprint import HTML
     html = HTML(string=render_to_string('transcripts/export_pdf.html', {...}))
@@ -923,7 +923,7 @@ The template is `app/mmt/transcripts/templates/transcripts/export_pdf.html` with
 its CSS inline in a `<style>` block, following `dpa_pdf.html`. Per CLAUDE.md the
 CSS uses `rlh` units and alphabetically ordered properties.
 
-The turn grouping helper lives in `mmt/transcripts/exporters/turns.py`:
+The turn grouping helper lives in `mmt/export/turns.py`:
 
 ```python
 @dataclass(frozen=True)
@@ -937,7 +937,7 @@ def speaker_turns(transcript: Transcript) -> list[SpeakerTurn]: ...
 ```
 
 `speaker_turn_batches` in
-[`app/mmt/transcripts/normalize.py`](../app/mmt/transcripts/normalize.py) groups
+[`app/mmt/transcript_format/normalize.py`](../app/mmt/transcript_format/normalize.py) groups
 by the same rule but returns flat word dicts for the NER request and works on raw
 dicts, so it cannot be reused here. If a third caller needs turns, the two are
 merged then, not now.
@@ -1038,34 +1038,35 @@ option label: "Sprechernamen weglassen".
 ## File layout
 
 ```
+app/mmt/export/
+    __init__.py         re-exports the six export_to_* functions
+    options.py          ExportOptions
+    speakers.py         clear_speakers, speaker_labels_by_id
+    timecode.py         hhmmssmmm
+    turns.py            SpeakerTurn, speaker_turns
+    words.py            REDACTION_MARKER, word_text
+    whisperx.py         export_to_whisperx
+    vtt.py              export_to_vtt
+    srt.py              export_to_srt
+    csv_export.py       export_to_csv
+    tei.py              export_to_tei
+    pdf.py              export_to_pdf
+    pdf.html            the Jinja2 template of the PDF
+    tests/
+        test_whisperx.py
+        test_vtt.py
+        test_srt.py
+        test_csv.py
+        test_tei.py
+        test_pdf.py
+        test_timecode.py
+        test_turns.py
+        test_options.py
 app/mmt/transcripts/
-    exporters/
-        __init__.py         re-exports the six export_to_* functions
-        options.py          ExportOptions
-        speakers.py         clear_speakers, speaker_labels_by_id
-        timecode.py         hhmmssmmm
-        turns.py            SpeakerTurn, speaker_turns
-        words.py            REDACTION_MARKER, word_text
-        whisperx.py         export_to_whisperx
-        vtt.py              export_to_vtt
-        srt.py              export_to_srt
-        csv_export.py       export_to_csv
-        tei.py              export_to_tei
-        pdf.py              export_to_pdf
     templates/transcripts/
-        export_pdf.html
         _export_option_speakers.html
     tests/
         test_export_view.py
-        test_export_whisperx.py
-        test_export_vtt.py
-        test_export_srt.py
-        test_export_csv.py
-        test_export_tei.py
-        test_export_pdf.py
-        test_export_timecode.py
-        test_export_turns.py
-        test_export_options.py
 ```
 
 `__init__.py` imports the exporter modules, so importing anything from the
@@ -1085,7 +1086,7 @@ Key signatures:
 def _export(
     request: HttpRequest,
     pk: int,
-    export: Callable[[mmt_schema.Transcript], bytes],
+    export: Callable[[schema.Transcript], bytes],
     extension: str,
     content_type: str,
 ) -> HttpResponse: ...
@@ -1096,10 +1097,10 @@ def _export_filename(transcript: Transcript, extension: str) -> str: ...
 @permission_required('transcripts.view_transcript')
 def export_whisperx(request: HttpRequest, pk: int) -> HttpResponse: ...
 
-# mmt/transcripts/exporters/whisperx.py
+# mmt/export/whisperx.py
 def export_to_whisperx(transcript: Transcript) -> bytes: ...
 
-# mmt/transcripts/exporters/speakers.py
+# mmt/export/speakers.py
 def clear_speakers(transcript: Transcript) -> Transcript: ...
 ```
 
@@ -1109,7 +1110,7 @@ Exporter tests are pure: they call an exporter with a fixture transcript and
 assert on the returned bytes. Only `test_export_view.py` needs the database and
 the client.
 
-A shared fixture in `app/mmt/transcripts/tests/conftest.py` provides a small
+A shared fixture in `app/mmt/conftest.py` provides a small
 two-speaker, three-segment transcript with a known set of timestamps, including
 one segment without a speaker, one speaker with an empty name, one word with an
 umlaut and one redaction spanning two consecutive words, so every exporter test
@@ -1129,34 +1130,34 @@ the stored dict, and `export_transcript`, the same document validated.
   format key without a route answering `404` is the URL resolver's behaviour and
   not this application's. The redaction marker is asserted in each format's own
   test, at the exporter boundary where the substitution happens.
-- `test_export_whisperx.py` — segment text joining, `word_segments` order and
+- `test_whisperx.py` — segment text joining, `word_segments` order and
   length, the speaker name and its id fallback, the omitted `speaker` key, the
   omitted `language` key, the absence of mmt `id` fields, and the marker in both
   the segment text and the word entry.
-- `test_export_vtt.py` — the `WEBVTT` header, the timecode format with a dot,
+- `test_vtt.py` — the `WEBVTT` header, the timecode format with a dot,
   the voice tag and its absence, escaping of `<`, `>` and `&` in cue text and in
   a speaker's name, and one blank line between cues.
-- `test_export_srt.py` — numbering from 1, the timecode format with a comma, the
+- `test_srt.py` — numbering from 1, the timecode format with a comma, the
   speaker prefix and its absence, and the absence of escaping.
-- `test_export_csv.py` — the header row, three decimal places on the times, the
+- `test_csv.py` — the header row, three decimal places on the times, the
   empty speaker cell, RFC 4180 quoting of a text containing a comma and a
   quotation mark, and UTF-8 without a byte order mark.
-- `test_export_tei.py` — the document parses; the timeline has one point per
+- `test_tei.py` — the document parses; the timeline has one point per
   distinct timestamp, ordered, with `t0` as the origin; `<u>` elements carry the
   segment ids and resolve their `who`, `start` and `end` references; the header
   omits `dur` for a zero duration and omits the language block for a
   null language; a speaker name containing `&` and `<` is escaped by the
   serialiser.
-- `test_export_pdf.py` — the result starts with `%PDF-`, is longer than a
+- `test_pdf.py` — the result starts with `%PDF-`, is longer than a
   threshold, and the rendered HTML (asserted on the template render, not on the
   PDF bytes) contains the turn grouping, the speaker names and the title block.
 
-- `test_export_timecode.py` — `hhmmssmmm` truncates rather than rounds, formats
+- `test_timecode.py` — `hhmmssmmm` truncates rather than rounds, formats
   hours beyond 24, and pads correctly.
-- `test_export_turns.py` — `speaker_turns` merges consecutive equal speakers,
+- `test_turns.py` — `speaker_turns` merges consecutive equal speakers,
   treats `None` as a value like any other, and returns one turn for a
   speakerless transcript.
-- `test_export_options.py` — `ExportOptions.from_query` maps an absent parameter
+- `test_options.py` — `ExportOptions.from_query` maps an absent parameter
   and a value other than `0` to the default, maps `0` to the deviation, and
   ignores an unknown parameter; `clear_speakers` empties the speakers list, sets
   `speakerId` to `None` on every segment and word, returns a model that
@@ -1177,8 +1178,8 @@ order. Slice 6 adds the speaker option to whichever formats exist by then; it is
 last because it is orthogonal to every format and because no format has to be
 aware of it.
 
-- [x] **1a whisperX exporter.** `exporters/`, `export_to_whisperx` and the
-  shared fixture. Done when `test_export_whisperx.py` passes. No route, no view,
+- [x] **1a whisperX exporter.** `export/`, `export_to_whisperx` and the
+  shared fixture. Done when `test_whisperx.py` passes. No route, no view,
   no template. Landed 2026-08-29.
 - [x] **1b The view and the detail page.** `_export`, the `export_whisperx`
   view, its route, the export section on the detail page, and the German
@@ -1187,25 +1188,25 @@ aware of it.
   whisperX at this point; each later slice adds its own row. Landed 2026-08-30.
 - [x] **2 WebVTT and SubRip.** Both exporters, `timecode.py`, their views, their
   routes and their rows on the detail page, with the German translations. Done
-  when `test_export_timecode.py`, `test_export_vtt.py` and
-  `test_export_srt.py` pass and a downloaded VTT file plays as subtitles beside
+  when `test_timecode.py`, `test_vtt.py` and
+  `test_srt.py` pass and a downloaded VTT file plays as subtitles beside
   the media file in a player. Landed 2026-08-30.
 - [x] **3 CSV.** The exporter, its view, its route, its row and the German
-  translation. Done when `test_export_csv.py` passes and a downloaded file opens
+  translation. Done when `test_csv.py` passes and a downloaded file opens
   in LibreOffice Calc with correct umlauts. Landed 2026-10-18.
 - [x] **4 TEI XML.** The exporter, its view, its route, its row and the German
-  translation. Done when `test_export_tei.py` passes and the exported file
+  translation. Done when `test_tei.py` passes and the exported file
   validates against the TEI P5 schema in an external validator. Landed
   2026-10-18.
 - [x] **5 PDF.** `turns.py`, the exporter, the template, its view, its route,
-  its row and the German translation. Done when `test_export_pdf.py` and
-  `test_export_turns.py` pass and a development run produces a readable
+  its row and the German translation. Done when `test_pdf.py` and
+  `test_turns.py` pass and a development run produces a readable
   multi-page PDF from a real interview transcript. Landed 2026-10-18.
-- [ ] **6 The speaker option.** `exporters/options.py`,
-  `exporters/speakers.py`, the option parsing in `_export`, the template
+- [ ] **6 The speaker option.** `export/options.py`,
+  `export/speakers.py`, the option parsing in `_export`, the template
   partial, the disclosures on the rows named in the matrix above, the TEI
   `<particDesc>` rule, `action_row.css` and the German translation. Done when
-  `test_export_options.py` passes, the option assertions in
+  `test_options.py` passes, the option assertions in
   `test_export_view.py` pass, and a development run downloads a PDF with the box
   ticked that shows the times and the text without any speaker name.
 

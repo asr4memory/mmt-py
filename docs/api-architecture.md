@@ -57,7 +57,7 @@ a version in its path, the in-app endpoints have neither.
 
 - Response schemas are declared as Pydantic models. Pydantic is already a
   dependency and already used for the mmt-transcript schema in
-  `mmt/transcripts/mmt_schema.py`, so the project does not gain a second
+  `mmt/transcript_format/schema.py`, so the project does not gain a second
   validation library.
 - The OpenAPI document is generated from those declarations rather than
   maintained by hand, so a route and its documentation cannot drift apart.

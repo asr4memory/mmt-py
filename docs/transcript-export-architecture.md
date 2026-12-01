@@ -28,7 +28,7 @@ Export is the layer that drops what a particular consumer does not need.
                      parse_mmt_content()
                                   |
                      +------------v------------+
-                     |  mmt_schema.Transcript  |
+                     |  schema.Transcript  |
                      |   (validated model)     |
                      +------------+------------+
                                   |
@@ -56,7 +56,7 @@ to reason about what a round trip would preserve.
 
 ## Exporters are pure functions
 
-An exporter takes the validated `mmt_schema.Transcript` and returns `bytes`. It
+An exporter takes the validated `schema.Transcript` and returns `bytes`. It
 does not touch the database, the request, the session, the filesystem or the
 current user. Three consequences follow, and they are the reason for the shape:
 
@@ -101,7 +101,7 @@ def export_vtt(request, pk):
 ```
 
 Each exporter is named for its format and re-exported from
-`exporters/__init__.py`, rather than six functions called `export` reached
+`export/__init__.py`, rather than six functions called `export` reached
 through their modules. A function passed as a value keeps its name in a call
 site and in a traceback.
 
@@ -181,7 +181,7 @@ when it does; the two kinds coexist.
 ## Exporters read the validated model, not the raw dict
 
 The view calls `parse_mmt_content` and hands the resulting
-`mmt_schema.Transcript` to the exporter. The raw `content` dict never reaches an
+`schema.Transcript` to the exporter. The raw `content` dict never reaches an
 exporter.
 
 The dict form invites a whole class of quiet failure: `segment.get('speakerId')`
@@ -281,10 +281,10 @@ rewritten.
 
 1. Write the tests first, against the shared fixture transcript, including one
    asserting that a redacted word comes out as the marker.
-2. Add `exporters/<key>.py` with `export_to_<key>(transcript) -> bytes`.
+2. Add `export/<key>.py` with `export_to_<key>(transcript) -> bytes`.
 3. Add `export_<key>` to `views.py`, a single call into `_export` naming the
    exporter, the extension and the content type, and re-export `export_to_<key>`
-   from `exporters/__init__.py`.
+   from `export/__init__.py`.
 4. Add its route to `urls.py` as `export-<key>`.
 5. Add the row — the form, the name, the description, the download button and
    a disclosure including whichever option partials the format should offer — to

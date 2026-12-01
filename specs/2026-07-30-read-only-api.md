@@ -69,7 +69,7 @@ framework for Django. It provides declarative response schemas, pluggable
 authentication, a generated OpenAPI document, and both sync and async
 operations, of which only the sync form is used here. Django Ninja builds its
 schemas on Pydantic, which is already a dependency (`pydantic~=2.13`, used by
-`mmt/transcripts/mmt_schema.py`).
+`mmt/transcript_format/schema.py`).
 
 ## Actors
 

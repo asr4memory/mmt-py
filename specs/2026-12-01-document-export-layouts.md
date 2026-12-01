@@ -75,7 +75,7 @@ The form field is `layout`. Its values and the content of each layout:
   - `<html lang>` is the transcript's language. The metadata list carries the
     interface language in its own `lang` attribute.
   - Fonts are Noto Sans (regular, bold, italic) and Noto Serif (regular). The
-    four files are bundled in `app/mmt/transcripts/exporters/fonts/`.
+    four files are bundled in `app/mmt/export/fonts/`.
   - The page number reads `3 / 12`.
   - The title block, the metadata list and the running header stay as they are.
 
@@ -96,7 +96,7 @@ paragraph per speaker turn", "Text only".
 ## File layout
 
 ```python
-# exporters/document.py
+# export/document.py
 class Layout(StrEnum):
     SEGMENTS = 'segments'
     TURNS = 'turns'
@@ -118,11 +118,11 @@ class Document:
 
 def build_document(transcript: Transcript, *, title: str, layout: Layout) -> Document
 
-# exporters/txt.py, exporters/rtf.py
+# export/txt.py, export/rtf.py
 def export_to_txt(document: Document) -> bytes
 def export_to_rtf(document: Document) -> bytes
 
-# exporters/opendocument.py, next to spreadsheet(); the ODT writer
+# export/opendocument.py, next to spreadsheet(); the ODT writer
 def text_document(document: Document) -> bytes
 
 # forms.py

@@ -12,16 +12,16 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from mmt.celery import app as celery_app
-from mmt.transcripts.mmt_schema import parse_mmt_content
+from mmt.transcript_format.normalize import (
+    apply_mention_spans,
+    normalize_content,
+    speaker_turn_batches,
+)
+from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.models import (
     EntityExtractionJob,
     Transcript,
     TranscriptionJob,
-)
-from mmt.transcripts.normalize import (
-    apply_mention_spans,
-    normalize_content,
-    speaker_turn_batches,
 )
 from mmt.transcripts.validators import validate_whisper_input
 from mmt.uploaded_files.tasks import ensure_transcript_editing_media

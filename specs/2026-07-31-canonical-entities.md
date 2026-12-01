@@ -391,7 +391,7 @@ the mention field `label` to `type` inside stored content.
 ### Structure of `Transcript.content`
 
 The mmt-transcript document as defined in
-[`app/mmt/transcripts/mmt_schema.py`](../app/mmt/transcripts/mmt_schema.py) and
+[`app/mmt/transcript_format/schema.py`](../app/mmt/transcript_format/schema.py) and
 described in [`docs/mmt-transcript-format.md`](../docs/mmt-transcript-format.md),
 with `ENTITY` and the `entityId` reference added by this feature. Relations are
 containment and reference within one JSON document, not foreign keys.
@@ -559,7 +559,7 @@ validation is stored as posted.
 ### Schema
 
 ```python
-# mmt/transcripts/mmt_schema.py
+# mmt/transcript_format/schema.py
 EntityId = Annotated[str, StringConstraints(min_length=1)]
 EntityType = Literal['PER', 'ORG', 'LOC']
 
@@ -604,7 +604,7 @@ is rejected rather than partly accepted.
 
 Entity identifiers use the existing scheme. The backend mints them with
 `_new_id('ent')` from
-[`app/mmt/transcripts/normalize.py`](../app/mmt/transcripts/normalize.py),
+[`app/mmt/transcript_format/normalize.py`](../app/mmt/transcript_format/normalize.py),
 producing `ent_<uuid4 hex>`; the editor mints them with `newId` from `new_id.ts`,
 producing `ent_<crypto.randomUUID()>`. The two spellings differ in
 punctuation and both are opaque strings that only have to be unique, which is
@@ -945,15 +945,17 @@ German translation and `compilemessages` in the same session.
 ## File layout
 
 ```
-app/mmt/transcripts/
-    mmt_schema.py                        Entity, Mention.type and entityId,
+app/mmt/transcript_format/
+    schema.py                            Entity, Mention.type and entityId,
                                          Word.word pattern, extended _relations
     normalize.py                         apply_mention_spans writes type; _new_id('ent')
+    tests/
+        test_schema.py                   extended
+app/mmt/transcripts/
     migrations/0007_rename_mention_label_to_type.py
     migrations/0009_remove_entity_aliases.py
     tests/
         test_apply_mention_spans.py      extended: spans are written as type
-        test_mmt_schema.py               extended
         test_migrations.py               the label-to-type rename, both directions
         test_views.py                    extended
 
@@ -992,7 +994,7 @@ export function trimmedSurface(text: string): string;
 
 Backend, pytest style:
 
-- `test_mmt_schema.py` — a valid register validates; an entity without
+- `test_schema.py` — a valid register validates; an entity without
   mentions validates; a `mention.entityId` naming no entity is rejected; a
   linked mention whose type differs from its entity's type is rejected; an
   entity identifier colliding with a mention or speaker identifier is rejected;
@@ -1009,7 +1011,7 @@ Backend, pytest style:
   `aliases` list.
 - `test_views.py` — the update route answers `400` for content with a dangling
   `entityId` and `200` for a valid register; the individual invariants are
-  covered by `test_mmt_schema.py`.
+  covered by `test_schema.py`.
 
 Frontend, vitest:
 
@@ -1071,7 +1073,7 @@ became slices 8 and 9.
   `entities` on `Transcript`, the three relational checks, the `Entity` and
   `EntityType` types in `types.ts`, loading and saving the map untouched in the
   editor, and the corrections to `mmt-transcript-format.md`. No interface.
-  Done when the extended `test_mmt_schema.py` and the update-route tests in
+  Done when the extended `test_schema.py` and the update-route tests in
   `test_views.py` pass, and a transcript whose content carries the map opens,
   saves and comes back with its register unchanged.
 - [x] 2026-09-26 **2 Rename `label` to `type` on mentions.** The schema field, the data
@@ -1091,7 +1093,7 @@ became slices 8 and 9.
   `mmt-transcript-format.md`; and the correction of
   `docs/canonical-entities-architecture.md` to type equality and entities
   without mentions.
-  Done when the extended `test_mmt_schema.py` cases for these rules pass, and
+  Done when the extended `test_schema.py` cases for these rules pass, and
   the store test for `removeMention` keeping the entity passes.
 - [x] 2026-10-14 **4 The drawer and the register list.** `label`, `side` and `mode` props
   on `transcript_drawer.vue`, the left and docked CSS with the narrow-viewport
@@ -1107,7 +1109,7 @@ became slices 8 and 9.
   `tsconfig.json`, `mentionSurface` in `useMentions.ts`, and invariant 4 in the
   validator. No interface.
   Done when `test_entity_linking.py`, the invariant 4 cases of
-  `test_mmt_schema.py` and `entity_matching.test.ts` pass over the same cases.
+  `test_schema.py` and `entity_matching.test.ts` pass over the same cases.
 - [x] 2026-10-14 **6 Manual linking in the word popover.** The mutations in
   `useEntities.ts` (`createEntity`, `linkMention` setting the type,
   `unlinkMention`), `entitiesAreDirty` with `loadEntities` and
@@ -1122,7 +1124,7 @@ became slices 8 and 9.
   these mutations pass, and a development run links two mentions, saves, reloads
   and finds them still linked.
 - [x] 2026-10-16 **7 Remove aliases, ranking, preselection and normalisation.** The
-  `aliases` field and the `Alias` type in `mmt_schema.py`, the data migration
+  `aliases` field and the `Alias` type in `schema.py`, the data migration
   `0009_remove_entity_aliases.py`, `aliases` in `types.ts` and
   `useEntities.ts`, the alias display in `entity_register_row.vue`, the
   `entity_aliases` key in both locale files, every test fixture carrying
@@ -1140,7 +1142,7 @@ became slices 8 and 9.
   rebuilt as described under "The combobox", with `entity_search_or_create`
   replaced by `entity_new_name` in both locale files. The description of
   invariant 4 in `mmt-transcript-format.md` follows the exact comparison.
-  Done when `test_migrations.py`, `test_mmt_schema.py` and the frontend suite,
+  Done when `test_migrations.py`, `test_schema.py` and the frontend suite,
   including the rewritten `entity_combobox.test.ts`, pass with none of the
   removed names left in the code, and a migrated transcript opens and saves.
 - [x] 2026-10-16 **8 Editing the register.** The add form, the edit form with its

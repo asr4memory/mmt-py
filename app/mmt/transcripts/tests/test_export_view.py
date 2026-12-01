@@ -15,8 +15,8 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 
+from mmt.export.document import Layout
 from mmt.projects.use_cases import create_project
-from mmt.transcripts.exporters.document import Layout
 from mmt.transcripts.models import Transcript
 from mmt.uploaded_files.models import UploadedFile
 

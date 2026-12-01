@@ -65,7 +65,7 @@ in the database knows about entities.
 
 All entity work happens in the Vue editor. The backend contributes exactly one
 thing: **the schema and its relational invariants**, in
-`mmt/transcripts/mmt_schema.py`. Content reaching the update route is validated
+`mmt/transcript_format/schema.py`. Content reaching the update route is validated
 before it is stored, and the invariants say that every `entityId` resolves,
 that a linked mention has the type of its entity, and that no two entities
 share a name or a Wikidata identifier.

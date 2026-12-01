@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 
+from mmt.transcript_format.normalize import normalize_content
 from mmt.transcripts.models import Transcript
-from mmt.transcripts.normalize import normalize_content
 
 
 class Command(BaseCommand):

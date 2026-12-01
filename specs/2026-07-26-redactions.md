@@ -83,7 +83,7 @@ Do not add these, even where they would be easy:
   actor, triggered by a user asking for named-entity recognition on a
   transcript, but running without a user present. The actor in UC-8.
 - **Transcript ingest** — `_whisper_to_mmt` in
-  [`app/mmt/transcripts/normalize.py`](../app/mmt/transcripts/normalize.py),
+  [`app/mmt/transcript_format/normalize.py`](../app/mmt/transcript_format/normalize.py),
   converting whisperX output into an mmt-transcript document, whether from the
   ASR service or from a manual upload. A system actor. The actor in UC-9.
 
@@ -385,7 +385,7 @@ feature adds no model, no migration and no query.
 ### Structure of `Transcript.content`
 
 The mmt-transcript document as defined in
-[`app/mmt/transcripts/mmt_schema.py`](../app/mmt/transcripts/mmt_schema.py) and
+[`app/mmt/transcript_format/schema.py`](../app/mmt/transcript_format/schema.py) and
 described in [`docs/mmt-transcript-format.md`](../docs/mmt-transcript-format.md),
 with `REDACTION` and the `redactionId` reference added by this feature.
 Relations are containment and reference within one JSON document, not foreign
@@ -536,7 +536,7 @@ concession to content stored earlier.
 
 ### Schema
 
-In [`mmt_schema.py`](../app/mmt/transcripts/mmt_schema.py):
+In [`schema.py`](../app/mmt/transcript_format/schema.py):
 
 ```python
 RedactionId = Annotated[str, StringConstraints(min_length=1)]
@@ -630,7 +630,7 @@ Redaction identifiers use the existing scheme with the prefix `red`:
 
 ### Backend
 
-- [`normalize.py`](../app/mmt/transcripts/normalize.py): `_whisper_to_mmt` sets
+- [`normalize.py`](../app/mmt/transcript_format/normalize.py): `_whisper_to_mmt` sets
   `'redactionId': None` on each word it builds and `'redactions': {}` on the
   result. Whisper input never carries redactions, and there is no lenient input
   path for them.
@@ -740,13 +740,15 @@ No Django-side strings are introduced.
 No new module on either side. The feature is an extension of files that exist:
 
 ```
-app/mmt/transcripts/
-    mmt_schema.py               Redaction, RedactionId, Word.redactionId,
+app/mmt/transcript_format/
+    schema.py                   Redaction, RedactionId, Word.redactionId,
                                 Transcript.redactions, _relations
     normalize.py                empty defaults in _whisper_to_mmt
     tests/
-        test_mmt_schema.py      schema and invariant cases
+        test_schema.py          schema and invariant cases
         test_normalize.py       the defaults
+app/mmt/transcripts/
+    tests/
         test_apply_mention_spans.py  redactions survive a re-run
         test_views.py           round trip through update_json/detail_json
         test_tasks.py           "redactions": {} in the stored fixtures
@@ -773,7 +775,7 @@ app/assets/js/locales/
 
 ## Tests
 
-- `test_mmt_schema.py` — content without a `redactions` key raises; an empty
+- `test_schema.py` — content without a `redactions` key raises; an empty
   `redactions` map validates; a word whose `redactionId` names nothing raises; a
   redaction no word references raises; a redaction identifier colliding with a
   speaker, entity, mention, segment or word identifier raises; an unknown key on
@@ -831,7 +833,7 @@ editor interaction.
   [`docs/mmt-transcript-format.md`](../docs/mmt-transcript-format.md) beside the
   entities section, including the sentence that a document stored before the
   field existed is rejected. This covers UC-7, UC-8 and UC-9. Done when the
-  `test_mmt_schema.py`, `test_normalize.py`, `test_apply_mention_spans.py` and
+  `test_schema.py`, `test_normalize.py`, `test_apply_mention_spans.py` and
   `test_views.py` cases listed above pass, when the whole pytest suite passes
   with the required field in place, and when the `updateTranscript` payload
   cases in `transcript_table.test.ts` pass.

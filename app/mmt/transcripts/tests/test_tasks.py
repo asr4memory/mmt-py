@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from pydantic import ValidationError
 
 from mmt.projects.use_cases import create_project
-from mmt.transcripts.mmt_schema import parse_mmt_content
+from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.models import EntityExtractionJob, Transcript
 from mmt.transcripts.tasks import (
     enrich_transcript,

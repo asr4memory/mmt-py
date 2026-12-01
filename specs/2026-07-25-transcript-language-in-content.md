@@ -33,7 +33,7 @@ model field involved.
 ### Schema
 
 `language` is added to the pydantic `Transcript` in
-[`app/mmt/transcripts/mmt_schema.py`](../app/mmt/transcripts/mmt_schema.py):
+[`app/mmt/transcript_format/schema.py`](../app/mmt/transcript_format/schema.py):
 
 ```python
 language: str | None = None   # ISO 639-1 code; None when unknown
@@ -49,7 +49,7 @@ constraining of the input is the transcribe form's concern, not the schema's.
 ### Conversion
 
 `_whisper_to_mmt` in
-[`app/mmt/transcripts/normalize.py`](../app/mmt/transcripts/normalize.py)
+[`app/mmt/transcript_format/normalize.py`](../app/mmt/transcript_format/normalize.py)
 currently drops the top-level `language` of the whisper input. It copies it into
 the produced content:
 

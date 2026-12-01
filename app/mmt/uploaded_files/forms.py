@@ -5,9 +5,9 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django_json_widget.widgets import JSONEditorWidget
 
+from mmt.transcript_format.normalize import normalize_content
 from mmt.transcripts.asr import AsrInfo
 from mmt.transcripts.models import WHISPERX_LANGUAGES, Transcript, TranscriptionJob
-from mmt.transcripts.normalize import normalize_content
 from mmt.transcripts.validators import validate_whisper_input
 from mmt.uploaded_files.models import UploadedFile
 

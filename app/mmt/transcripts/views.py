@@ -25,8 +25,7 @@ from django.views.decorators.http import (
 )
 
 from mmt.core.utils import filename_safe
-from mmt.transcripts import mmt_schema
-from mmt.transcripts.exporters import (
+from mmt.export import (
     export_to_csv,
     export_to_entities,
     export_to_mmt,
@@ -40,12 +39,13 @@ from mmt.transcripts.exporters import (
     export_to_vtt_words,
     export_to_whisperx,
 )
-from mmt.transcripts.exporters.document import Document, build_document
-from mmt.transcripts.exporters.opendocument import text_document
-from mmt.transcripts.exporters.rtf import export_to_rtf
-from mmt.transcripts.exporters.txt import export_to_txt
+from mmt.export.document import Document, build_document
+from mmt.export.opendocument import text_document
+from mmt.export.rtf import export_to_rtf
+from mmt.export.txt import export_to_txt
+from mmt.transcript_format import schema
+from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.forms import DocumentExportForm, TranscriptLabelForm
-from mmt.transcripts.mmt_schema import parse_mmt_content
 from mmt.transcripts.models import Transcript
 from mmt.transcripts.statistics import derive_statistics
 from mmt.transcripts.tasks import enrich_transcript
@@ -229,7 +229,7 @@ def export_page(
 def _export(
     request: HttpRequest,
     pk: int,
-    export: Callable[[mmt_schema.Transcript], bytes],
+    export: Callable[[schema.Transcript], bytes],
     extension: str,
     content_type: str,
 ) -> HttpResponse:

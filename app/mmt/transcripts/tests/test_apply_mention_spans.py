@@ -1,7 +1,7 @@
 import pytest
 
-from mmt.transcripts.mmt_schema import parse_mmt_content
-from mmt.transcripts.normalize import apply_mention_spans, speaker_turn_batches
+from mmt.transcript_format.normalize import apply_mention_spans, speaker_turn_batches
+from mmt.transcript_format.schema import parse_mmt_content
 
 
 def content_with_words(words, *, segments=None, speaker_ids=None):

@@ -22,7 +22,7 @@ service, polls it, and stores the finished result as a `Transcript` on that
 file.
 
 The conversion already exists. `normalize_content` in
-[`app/mmt/transcripts/normalize.py`](../app/mmt/transcripts/normalize.py) turns
+[`app/mmt/transcript_format/normalize.py`](../app/mmt/transcript_format/normalize.py) turns
 lenient Whisper/whisperX JSON into mmt content, and the service returns exactly
 that shape, so the ingest validates it with `validate_whisper_input` and converts
 it with `normalize_content`, the same path a manual upload takes.
