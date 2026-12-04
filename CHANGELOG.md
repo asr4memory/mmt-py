@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026.12.4]
+
+- The `mmt-nginx` image 0.4.0 serves the app over HTTP/1.1 instead of HTTP/2, so that seeking in a video starts playback without waiting for the cancelled range request
+- The app dependencies are updated
+
 ## [2026.12.1]
 
 - The export page for word processors offers downloads as ODT, RTF and TXT in three layouts: segment by segment with exact start and end times, one paragraph per speaker turn, or text only
