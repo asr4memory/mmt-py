@@ -7,7 +7,7 @@ After=mmt-app-web.service
 
 [Container]
 ContainerName=mmt-nginx
-Image=ghcr.io/asr4memory/mmt-nginx:0.3.0
+Image=ghcr.io/asr4memory/mmt-nginx:0.4.0
 Network=mmt.network
 # Reached only through the front proxy (front-proxy/), on a loopback port that
 # differs per instance and matches front-proxy/nginx.conf. Without the front
