@@ -146,6 +146,7 @@ only (the production storage is a CIFS mount with `file_mode=0640` and
 `dir_mode=0750`), and the official nginx image runs its workers as uid 101,
 which cannot open them. Under rootless podman, both containers translate uid
 999 to the same host uid, so the proxy reads the files as their owner.
+The Quadlet units use a group-owned mount instead (see "User files on trove").
 
 ## TLS
 
@@ -158,8 +159,17 @@ outside on the standard ports 80 and 443.
 The certificate and the key are read from `$MMT_TLS_DIR`, mounted read-only at
 `/etc/nginx/tls`. The nginx master process reads them as root inside the
 container, which under rootless podman is the host user that runs podman, so
-the files must be readable by that user. nginx reads the files only at startup
-and on a reload; after a renewal of the certificate, reload it with:
+the files must be readable by that user. The Quadlet unit runs nginx as uid 999
+instead (see "User files on trove"), so there the files must belong to uid 999
+in the container:
+
+```
+podman unshare chown 999:999 ~/mmt/tls/fullchain.pem ~/mmt/tls/privkey.pem
+```
+
+A renewed certificate that the host user copies into the directory belongs to
+the host user again and needs the same command. nginx reads the files only at
+startup and on a reload; after a renewal of the certificate, reload it with:
 
 ```
 podman exec mmt-nginx nginx -s reload
@@ -232,9 +242,11 @@ Installation, as the user that runs the containers:
    `MARIADB_PASSWORD`; the latter is the same as `DATABASE_PASSWORD` in
    `app.env`. MariaDB reads both only when it initialises an empty volume.
 3. Create `~/mmt/user_files` and `~/mmt/tls`, the latter with the certificate
-   chain as `fullchain.pem` and the private key as `privkey.pem`. Give the
-   user files directory to the app user (uid 999 in the container) with
-   `podman unshare chown -R 999:999 ~/mmt/user_files`.
+   chain as `fullchain.pem` and the private key as `privkey.pem`. Give both
+   to uid 999 in the container with
+   `podman unshare chown -R 999:999 ~/mmt/user_files ~/mmt/tls`. If the user
+   files are on trove, `~/mmt/user_files` is a symlink instead (see "User
+   files on trove").
 4. Copy the files in `podman/` to `~/.config/containers/systemd/` and run
    `systemctl --user daemon-reload`.
 5. Run `loginctl enable-linger` once, so that the services start at boot
@@ -261,6 +273,38 @@ Installation of the ASR service, as the user that runs it on the GPU host:
 
 To deploy a new image version, change the tag in the unit, run
 `systemctl --user daemon-reload` and restart the service.
+
+## User files on trove
+
+On the server, the user files are on the CIFS share `ohd-av` on
+`trove.storage.fu-berlin.de`, which the host mounts at boot. The package
+`cifs-utils` must be installed. `/etc/fstab`:
+
+```
+//trove.storage.fu-berlin.de/ohd-av/ohd_mmt /mnt/trove.storage.fu-berlin.de/ohd-av/ohd_mmt cifs credentials=/etc/cifs-trove.credentials,uid=root,gid=trove,file_mode=0660,dir_mode=0770,vers=3.0,noserverino,x-systemd.mount-timeout=30 0 0
+```
+
+`/etc/cifs-trove.credentials` belongs to root, has mode `0600` and contains
+`username=`, `password=` and `domain=`. The server rejects SMB versions above
+3.0. The entry has no `nofail`, so the share is mounted before
+`remote-fs.target`, and the lingering user managers, which start the
+containers, start only after it.
+
+All files on the mount belong to host root and the group `trove`. Each user
+that runs an instance is a member of `trove` (`usermod -aG trove <user>`,
+followed by `systemctl restart user@<uid>`). `~/mmt/user_files` is a symlink to
+the instance's directory on the share: `ohd_mmt/data` for production,
+`ohd_mmt/data-staging` for staging.
+
+Inside a container, the files appear as `nobody:nogroup`, because the host ids
+are not mapped into the user namespace; the kernel still checks access against
+the host group. `GroupAdd=keep-groups` passes the host user's supplementary
+groups, including `trove`, to the container process. The app containers start
+directly as uid 999 and keep them. The official nginx image starts as root and
+calls `initgroups()` when it starts the worker processes as uid 999, which
+removes `trove`; `mmt-nginx.container` therefore starts nginx as uid 999
+(`User=999:999`), with a writable tmpfs on `/run` for the pid file. The ports
+8080, 8443 and 8444 need no root privileges.
 
 ## Several instances on one host
 

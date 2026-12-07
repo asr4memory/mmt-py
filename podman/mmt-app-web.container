@@ -10,6 +10,8 @@ Network=mmt.network
 RunInit=true
 EnvironmentFile=%h/mmt/app.env
 Volume=%h/mmt/user_files:/app/django-app/user_files
+# Passes the host user's groups on, for user files on a group-owned mount.
+GroupAdd=keep-groups
 HealthCmd=nc -vz -w 2 localhost 8000
 HealthStartPeriod=120s
 PodmanArgs=--memory 1500m --memory-swap 1500m

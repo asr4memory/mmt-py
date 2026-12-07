@@ -13,6 +13,8 @@ RunInit=true
 EnvironmentFile=%h/mmt/app.env
 WorkingDir=/app/django-app
 Volume=%h/mmt/user_files:/app/django-app/user_files
+# Passes the host user's groups on, for user files on a group-owned mount.
+GroupAdd=keep-groups
 Exec=celery --app=mmt worker --queues=media --hostname=media@mmt-app-media --concurrency=1 --loglevel=INFO
 HealthCmd=celery --app=mmt inspect ping --destination=media@mmt-app-media
 PodmanArgs=--memory 1024m --memory-swap 1536m --cpu-shares 256
