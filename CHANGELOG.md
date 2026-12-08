@@ -1,5 +1,9 @@
 # Changelog
 
+## [2026.12.8.2]
+
+- The app uses Sentry SDK 3, sends logged errors to error tracking as before, and redacts local variables with sensitive names in error events
+
 ## [2026.12.8]
 
 - The Quadlet units for the app containers and `mmt-nginx` pass the host user's groups to the container with `GroupAdd=keep-groups`, so that the containers can access user files on a group-owned CIFS mount, and `mmt-nginx` runs as uid 999
