@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-07 10:37+0100\n"
+"POT-Creation-Date: 2026-12-08 12:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,7 +28,7 @@ msgstr "Kern-App"
 #: mmt/projects/templates/projects/processing_request_detail.html:19
 #: mmt/transcripts/models.py:193
 #: mmt/transcripts/templates/transcripts/_metadata.html:38
-#: mmt/transcripts/templates/transcripts/export_pdf.html:83
+#: mmt/transcripts/views.py:461
 #: mmt/uploaded_files/templates/uploaded_files/_transcript_table.html:10
 msgid "Created at"
 msgstr "Erstellt am"
@@ -76,18 +76,20 @@ msgstr "Schließen"
 
 #: mmt/core/templates/_nav.html:9 mmt/my_account/admin.py:50
 #: mmt/projects/apps.py:7
-#: mmt/projects/templates/projects/download_detail.html:9
-#: mmt/projects/templates/projects/processing_request_create.html:8
-#: mmt/projects/templates/projects/processing_request_detail.html:11
-#: mmt/projects/templates/projects/project_detail.html:9
-#: mmt/projects/templates/projects/project_detail_error.html:8
+#: mmt/projects/templates/projects/download_detail.html:10
+#: mmt/projects/templates/projects/processing_request_create.html:9
+#: mmt/projects/templates/projects/processing_request_detail.html:12
+#: mmt/projects/templates/projects/project_create.html:9
+#: mmt/projects/templates/projects/project_detail.html:10
+#: mmt/projects/templates/projects/project_detail_error.html:9
 #: mmt/projects/templates/projects/project_index.html:4
 #: mmt/projects/templates/projects/project_index.html:8
-#: mmt/projects/templates/projects/project_settings.html:9
-#: mmt/projects/templates/projects/upload_files.html:10
-#: mmt/transcripts/templates/transcripts/detail.html:9
-#: mmt/uploaded_files/templates/uploaded_files/create_transcript.html:10
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:10
+#: mmt/projects/templates/projects/project_settings.html:10
+#: mmt/projects/templates/projects/upload_files.html:11
+#: mmt/transcripts/templates/transcripts/detail.html:10
+#: mmt/transcripts/templates/transcripts/export/_breadcrumbs.html:5
+#: mmt/uploaded_files/templates/uploaded_files/create_transcript.html:11
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:11
 msgid "Projects"
 msgstr "Projekte"
 
@@ -115,6 +117,7 @@ msgid "Register"
 msgstr "Registrieren"
 
 #: mmt/core/templates/base.html:15 mmt/core/templates/footer.html:7
+#: mmt/transcripts/templates/transcripts/edit.html:12
 msgid "MMT"
 msgstr "MMT"
 
@@ -253,7 +256,7 @@ msgstr "Entitätenerkennung"
 #: mmt/jobs/templates/jobs/_finished_job_table.html:6
 #: mmt/projects/templates/projects/_downloads_table.html:8
 #: mmt/projects/templates/projects/_file_table.html:10
-#: mmt/projects/templates/projects/download_detail.html:36
+#: mmt/projects/templates/projects/download_detail.html:35
 #: mmt/uploaded_files/templates/uploaded_files/_metadata.html:20
 msgid "Type"
 msgstr "Typ"
@@ -405,12 +408,12 @@ msgid "Feature flags"
 msgstr "Feature-Flags"
 
 #: mmt/my_account/models.py:76 mmt/projects/models.py:234
-#: mmt/settings/base.py:195 mmt/transcripts/models.py:19
+#: mmt/settings/base.py:196 mmt/transcripts/models.py:19
 msgid "English"
 msgstr "Englisch"
 
 #: mmt/my_account/models.py:77 mmt/projects/models.py:233
-#: mmt/settings/base.py:194 mmt/transcripts/models.py:18
+#: mmt/settings/base.py:195 mmt/transcripts/models.py:18
 msgid "German"
 msgstr "Deutsch"
 
@@ -420,8 +423,7 @@ msgstr "Deutsch"
 #: mmt/projects/templates/projects/processing_request_detail.html:46
 #: mmt/transcripts/models.py:188
 #: mmt/transcripts/templates/transcripts/_metadata.html:6
-#: mmt/transcripts/templates/transcripts/export_pdf.html:88
-#: mmt/uploaded_files/forms.py:25
+#: mmt/transcripts/views.py:466 mmt/uploaded_files/forms.py:25
 #: mmt/uploaded_files/templates/uploaded_files/_transcript_table.html:7
 msgid "Language"
 msgstr "Sprache"
@@ -436,11 +438,7 @@ msgstr ""
 "Den Auftragsverarbeitungsvertrag des Benutzers hier als PDF-Datei hochladen."
 
 #: mmt/my_account/models.py:100
-#: mmt/my_account/templates/account/edit_profile.html:11
-#: mmt/projects/templates/projects/project_detail.html:8
-msgid "Breadcrumb"
-msgstr "Brotkrumennavigation"
-
+#: mmt/my_account/templates/account/edit_profile.html:12
 #: mmt/my_account/templates/account/profile.html:4
 #: mmt/my_account/templates/account/profile.html:7
 msgid "Profile"
@@ -553,11 +551,21 @@ msgstr "Zustimmung absenden"
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
 
-#: mmt/my_account/templates/account/edit_profile.html:12
-#: mmt/uploaded_files/templates/uploaded_files/_transcript_table.html:12
-#: mmt/uploaded_files/templates/uploaded_files/_transcript_table.html:33
-msgid "Edit"
-msgstr "Bearbeiten"
+#: mmt/my_account/templates/account/edit_profile.html:9
+#: mmt/projects/templates/projects/download_detail.html:7
+#: mmt/projects/templates/projects/processing_request_create.html:6
+#: mmt/projects/templates/projects/processing_request_detail.html:9
+#: mmt/projects/templates/projects/project_create.html:6
+#: mmt/projects/templates/projects/project_detail.html:7
+#: mmt/projects/templates/projects/project_detail_error.html:6
+#: mmt/projects/templates/projects/project_settings.html:7
+#: mmt/projects/templates/projects/upload_files.html:8
+#: mmt/transcripts/templates/transcripts/detail.html:7
+#: mmt/transcripts/templates/transcripts/export/_breadcrumbs.html:2
+#: mmt/uploaded_files/templates/uploaded_files/create_transcript.html:8
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:8
+msgid "Breadcrumb"
+msgstr "Brotkrumennavigation"
 
 #: mmt/my_account/templates/account/edit_profile.html:31
 msgid "Update profile"
@@ -580,8 +588,7 @@ msgstr "Hochladen"
 #: mmt/my_account/templates/account/profile.html:35
 #: mmt/projects/templates/projects/_file_table.html:15
 #: mmt/transcripts/apps.py:7
-#: mmt/transcripts/templates/transcripts/detail.html:14
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:84
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:83
 msgid "Transcripts"
 msgstr "Transkripte"
 
@@ -672,8 +679,8 @@ msgstr "Sie haben den erforderlichen Dokumenten zugestimmt."
 #: mmt/projects/templates/projects/_downloads_table.html:7
 #: mmt/projects/templates/projects/_file_table.html:9
 #: mmt/projects/templates/projects/_transcription_jobs_table.html:6
-#: mmt/transcripts/templates/transcripts/export_pdf.html:79
-#: mmt/uploaded_files/admin.py:107 mmt/uploaded_files/models.py:63
+#: mmt/transcripts/views.py:459 mmt/uploaded_files/admin.py:107
+#: mmt/uploaded_files/models.py:63
 msgid "Filename"
 msgstr "Dateiname"
 
@@ -719,7 +726,6 @@ msgid "Briefly describe your project"
 msgstr "Beschreiben Sie Ihr Projekt kurz"
 
 #: mmt/projects/models.py:44
-#: mmt/projects/templates/projects/download_detail.html:12
 msgid "Downloads"
 msgstr "Downloads"
 
@@ -916,8 +922,7 @@ msgstr "Andere Sprache"
 msgid "Mixed language"
 msgstr "Gemischtsprachig"
 
-#: mmt/projects/models.py:272
-#: mmt/transcripts/templates/transcripts/export_pdf.html:75
+#: mmt/projects/models.py:272 mmt/transcripts/views.py:458
 #: mmt/uploaded_files/admin.py:112 mmt/uploaded_files/models.py:61
 msgid "Project"
 msgstr "Projekt"
@@ -979,7 +984,7 @@ msgstr ""
 
 #: mmt/projects/templates/projects/_downloads_table.html:9
 #: mmt/projects/templates/projects/_file_table.html:11
-#: mmt/projects/templates/projects/download_detail.html:40
+#: mmt/projects/templates/projects/download_detail.html:39
 #: mmt/uploaded_files/admin.py:42 mmt/uploaded_files/models.py:69
 #: mmt/uploaded_files/templates/uploaded_files/_metadata.html:30
 msgid "Size"
@@ -1026,27 +1031,26 @@ msgstr[1] "%(counter)s Transkripte"
 msgid "Progress"
 msgstr "Fortschritt"
 
-#: mmt/projects/templates/projects/download_detail.html:29
+#: mmt/projects/templates/projects/download_detail.html:28
 msgid "Modified"
 msgstr "Zuletzt geändert"
 
-#: mmt/projects/templates/projects/download_detail.html:47
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:79
+#: mmt/projects/templates/projects/download_detail.html:46
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:78
 msgid "Download file"
 msgstr "Datei herunterladen"
 
-#: mmt/projects/templates/projects/download_detail.html:56
+#: mmt/projects/templates/projects/download_detail.html:55
 msgid "Delete file"
 msgstr "Datei löschen"
 
-#: mmt/projects/templates/projects/download_detail.html:64
+#: mmt/projects/templates/projects/download_detail.html:63
 #: mmt/projects/templates/projects/processing_request_detail.html:73
-#: mmt/transcripts/templates/transcripts/detail.html:146
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:144
+#: mmt/transcripts/templates/transcripts/detail.html:69
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:143
 msgid "Are you sure?"
 msgstr "Sind Sie sicher?"
 
-#: mmt/projects/templates/projects/processing_request_create.html:11
 #: mmt/projects/templates/projects/processing_request_create.html:14
 msgid "New Processing Request"
 msgstr "Neue Bearbeitungsanfrage"
@@ -1076,7 +1080,6 @@ msgid "Reset form"
 msgstr "Formular zurücksetzen"
 
 #: mmt/projects/templates/projects/processing_request_detail.html:5
-#: mmt/projects/templates/projects/processing_request_detail.html:14
 #: mmt/projects/templates/projects/processing_request_detail.html:17
 msgid "Processing request"
 msgstr "Bearbeitungsanfrage"
@@ -1085,20 +1088,21 @@ msgstr "Bearbeitungsanfrage"
 msgid "Delete processing request"
 msgstr "Bearbeitungsanfrage löschen"
 
-#: mmt/projects/templates/projects/project_create.html:6
+#: mmt/projects/templates/projects/project_create.html:13
 msgid "New project"
 msgstr "Neues Projekt"
 
-#: mmt/projects/templates/projects/project_create.html:18
+#: mmt/projects/templates/projects/project_create.html:25
 #: mmt/projects/templates/projects/project_settings.html:25
 msgid "optional"
 msgstr "optional"
 
-#: mmt/projects/templates/projects/project_create.html:23
+#: mmt/projects/templates/projects/project_create.html:30
 msgid "Create project"
 msgstr "Projekt erstellen"
 
 #: mmt/projects/templates/projects/project_detail.html:15
+#, python-format
 msgid "Created at %(date)s"
 msgstr "Erstellt am %(date)s"
 
@@ -1184,10 +1188,6 @@ msgstr ""
 msgid "You have no projects yet."
 msgstr "Sie haben noch keine Projekte."
 
-#: mmt/projects/templates/projects/project_settings.html:12
-msgid "Settings"
-msgstr "Einstellungen"
-
 #: mmt/projects/templates/projects/project_settings.html:30
 msgid "Save project"
 msgstr "Projekt speichern"
@@ -1204,7 +1204,6 @@ msgstr ""
 "Wollen Sie dieses Projekt einschließlich aller enthaltenen Dateien aus MMT "
 "löschen?"
 
-#: mmt/projects/templates/projects/upload_files.html:13
 #: mmt/projects/templates/projects/upload_files.html:16
 msgid "Upload Files"
 msgstr "Dateien hochladen"
@@ -1569,6 +1568,18 @@ msgstr ""
 msgid "Sign in with %(name)s"
 msgstr "Mit %(name)s anmelden"
 
+#: mmt/transcripts/forms.py:17
+msgid "Segment by segment, with exact start and end times"
+msgstr "Segment für Segment, mit genauen Start- und Endzeiten"
+
+#: mmt/transcripts/forms.py:18
+msgid "One paragraph per speaker turn"
+msgstr "Ein Absatz pro Redebeitrag"
+
+#: mmt/transcripts/forms.py:19
+msgid "Text only"
+msgstr "Nur Text"
+
 #: mmt/transcripts/models.py:87 mmt/transcripts/models.py:164
 #: mmt/uploaded_files/models.py:341
 msgid "Uploaded file"
@@ -1712,15 +1723,15 @@ msgstr "Anonymisierungen"
 msgid "Transcript %(label)s"
 msgstr "Transkript %(label)s"
 
-#: mmt/transcripts/templates/transcripts/detail.html:25
+#: mmt/transcripts/templates/transcripts/detail.html:24
 msgid "Edit transcript"
 msgstr "Transkript bearbeiten"
 
-#: mmt/transcripts/templates/transcripts/detail.html:30
+#: mmt/transcripts/templates/transcripts/detail.html:29
 msgid "Enrichment"
 msgstr "Anreicherung"
 
-#: mmt/transcripts/templates/transcripts/detail.html:31
+#: mmt/transcripts/templates/transcripts/detail.html:30
 msgid ""
 "Enrichment recognizes named entities with the GLiNER2 model fastino/gliner2-"
 "multi-v1 and marks them as mentions of the types person, place, organization "
@@ -1732,19 +1743,87 @@ msgstr ""
 "Organisation und Datum. Das Ergebnis wird als neues Transkript mit dem "
 "Zusatz (NER) gespeichert; dieses Transkript bleibt unverändert."
 
-#: mmt/transcripts/templates/transcripts/detail.html:37
+#: mmt/transcripts/templates/transcripts/detail.html:36
 msgid "Recognize named entities"
 msgstr "Eigennamen erkennen"
 
 #: mmt/transcripts/templates/transcripts/detail.html:42
+msgid "Export transcript"
+msgstr "Transkript exportieren"
+
+#: mmt/transcripts/templates/transcripts/detail.html:52
+msgid "Delete transcript"
+msgstr "Transkript löschen"
+
+#: mmt/transcripts/templates/transcripts/export/_ai_generated_notice.html:9
+msgid ""
+"This transcript was generated using AI from the original audio recording. It "
+"may contain errors."
+msgstr ""
+"Dieses Transkript wurde mit KI aus der ursprünglichen Audioaufnahme "
+"erstellt. Es kann Fehler enthalten."
+
+#: mmt/transcripts/templates/transcripts/export/_ai_generated_notice.html:12
+msgid ""
+"If you publish this transcript on digital platforms (such as Oral-"
+"History.Digital), please include the notice above. You may omit it if the "
+"transcript has undergone substantive human review or editorial control and a "
+"person or organisation takes editorial responsibility for its publication."
+msgstr ""
+"Wenn Sie dieses Transkript auf digitalen Plattformen (z.B. Oral-History.Digital) "
+"veröffentlichen, fügen Sie bitte den oben stehenden Hinweis ein. "
+"Sie können ihn weglassen, wenn das Transkript einer wesentlichen "
+"menschlichen Überprüfung oder redaktionellen Kontrolle unterzogen wurde und "
+"eine Person oder Organisation die redaktionelle Verantwortung für seine "
+"Veröffentlichung trägt."
+
+#: mmt/transcripts/templates/transcripts/export/_breadcrumbs.html:22
+#: mmt/transcripts/templates/transcripts/export/index.html:3
+#: mmt/transcripts/templates/transcripts/export/index.html:7
 msgid "Export"
 msgstr "Export"
 
-#: mmt/transcripts/templates/transcripts/detail.html:48
+#: mmt/transcripts/templates/transcripts/export/_layout_fieldset.html:3
+msgid "Layout"
+msgstr "Aufbau"
+
+#: mmt/transcripts/templates/transcripts/export/backup.html:3
+#: mmt/transcripts/templates/transcripts/export/backup.html:5
+#: mmt/transcripts/templates/transcripts/export/index.html:87
+msgid "Re-import into MMT"
+msgstr "In MMT wieder einlesen"
+
+#: mmt/transcripts/templates/transcripts/export/backup.html:6
+msgid "A complete copy for a later import into this application."
+msgstr "Eine vollständige Kopie für den späteren Import in diese Anwendung."
+
+#: mmt/transcripts/templates/transcripts/export/backup.html:12
+msgid "mmt-transcript (.json)"
+msgstr "mmt-transcript (.json)"
+
+#: mmt/transcripts/templates/transcripts/export/backup.html:15
+msgid ""
+"The complete document as this application stores it. Redacted passages are "
+"included in full and only marked as redacted."
+msgstr ""
+"Das vollständige Dokument so, wie diese Anwendung es speichert. Geschwärzte "
+"Passagen sind vollständig enthalten und nur als geschwärzt markiert."
+
+#: mmt/transcripts/templates/transcripts/export/data.html:3
+#: mmt/transcripts/templates/transcripts/export/data.html:5
+#: mmt/transcripts/templates/transcripts/export/index.html:78
+msgid "Process automatically"
+msgstr "Automatisiert weiterverarbeiten"
+
+#: mmt/transcripts/templates/transcripts/export/data.html:7
+msgid "For your own scripts and research tools."
+msgstr "Für eigene Skripte und Forschungswerkzeuge."
+
+#: mmt/transcripts/templates/transcripts/export/data.html:13
 msgid "whisperX (.json)"
 msgstr "whisperX (.json)"
 
-#: mmt/transcripts/templates/transcripts/detail.html:51
+#: mmt/transcripts/templates/transcripts/export/data.html:16
 msgid ""
 "Segments with the start and end time of every word, for tools that read "
 "whisperX output."
@@ -1752,37 +1831,143 @@ msgstr ""
 "Segmente mit Start- und Endzeit jedes Wortes, für Programme, die whisperX-"
 "Ausgaben lesen."
 
-#: mmt/transcripts/templates/transcripts/detail.html:57
-msgid "WebVTT (.vtt)"
-msgstr "WebVTT (.vtt)"
+#: mmt/transcripts/templates/transcripts/export/data.html:22
+msgid "Entities (.json)"
+msgstr "Eigennamen (.json)"
 
-#: mmt/transcripts/templates/transcripts/detail.html:60
-msgid "Subtitles for video players in web browsers."
-msgstr "Untertitel für Videoplayer in Webbrowsern."
+#: mmt/transcripts/templates/transcripts/export/data.html:25
+msgid "Beta"
+msgstr "Beta"
 
-#: mmt/transcripts/templates/transcripts/detail.html:66
-msgid "SubRip (.srt)"
-msgstr "SubRip (.srt)"
-
-#: mmt/transcripts/templates/transcripts/detail.html:69
-msgid "Subtitles for desktop video players and video editing software."
-msgstr "Untertitel für Desktop-Videoplayer und Videoschnittprogramme."
-
-msgid "WebVTT, one cue per word (.vtt)"
-msgstr "WebVTT, ein Cue pro Wort (.vtt)"
-
+#: mmt/transcripts/templates/transcripts/export/data.html:26
 msgid ""
-"Special format: each word appears on its own with its exact start and end "
-"time. For checking the word timing in a player, not for reading along."
+"Persons, places and organizations with their Wikidata IDs and the start and "
+"end times of their mentions."
 msgstr ""
-"Spezialformat: Jedes Wort erscheint einzeln mit seiner genauen Start- und "
-"Endzeit. Zum Prüfen der Wortzeiten in einem Player, nicht zum Mitlesen."
+"Personen, Orte und Organisationen mit ihren Wikidata-IDs und den Start- und "
+"Endzeiten ihrer Erwähnungen."
 
-#: mmt/transcripts/templates/transcripts/detail.html:75
+#: mmt/transcripts/templates/transcripts/export/digital_edition.html:3
+#: mmt/transcripts/templates/transcripts/export/digital_edition.html:5
+#: mmt/transcripts/templates/transcripts/export/index.html:69
+msgid "Encode as TEI"
+msgstr "Als TEI auszeichnen"
+
+#: mmt/transcripts/templates/transcripts/export/digital_edition.html:7
+msgid "For text corpora and digital editions."
+msgstr "Für Textkorpora und digitale Editionen."
+
+#: mmt/transcripts/templates/transcripts/export/digital_edition.html:13
+msgid "TEI XML (.xml)"
+msgstr "TEI-XML (.xml)"
+
+#: mmt/transcripts/templates/transcripts/export/digital_edition.html:16
+msgid ""
+"One utterance per segment on a timeline, for text corpora and digital "
+"editions."
+msgstr ""
+"Eine Äußerung pro Segment auf einer Zeitleiste, für Textkorpora und digitale "
+"Editionen."
+
+#: mmt/transcripts/templates/transcripts/export/index.html:8
+msgid "What do you want to do with the transcript?"
+msgstr "Was möchten Sie mit dem Transkript tun?"
+
+#: mmt/transcripts/templates/transcripts/export/index.html:15
+#: mmt/transcripts/templates/transcripts/export/word_processor.html:3
+#: mmt/transcripts/templates/transcripts/export/word_processor.html:5
+msgid "Correct and edit"
+msgstr "Korrigieren und bearbeiten"
+
+#: mmt/transcripts/templates/transcripts/export/index.html:24
+#: mmt/transcripts/templates/transcripts/export/reading.html:3
+#: mmt/transcripts/templates/transcripts/export/reading.html:5
+msgid "Read and share"
+msgstr "Lesen und weitergeben"
+
+#: mmt/transcripts/templates/transcripts/export/index.html:33
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:3
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:5
+msgid "Analyze as a table"
+msgstr "Als Tabelle auswerten"
+
+#: mmt/transcripts/templates/transcripts/export/index.html:42
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:3
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:5
+msgid "Subtitles"
+msgstr "Untertitel"
+
+#: mmt/transcripts/templates/transcripts/export/index.html:51
+#: mmt/transcripts/templates/transcripts/export/maxqda.html:3
+#: mmt/transcripts/templates/transcripts/export/maxqda.html:5
+msgid "Analyze in MAXQDA"
+msgstr "In MAXQDA auswerten"
+
+#: mmt/transcripts/templates/transcripts/export/index.html:60
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:3
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:5
+msgid "Export for Oral-History.Digital"
+msgstr "Export für Oral-History.Digital"
+
+#: mmt/transcripts/templates/transcripts/export/maxqda.html:7
+msgid "With timestamps for synchronization with the recording."
+msgstr "Mit Zeitmarken für die Synchronisation mit der Aufnahme."
+
+#: mmt/transcripts/templates/transcripts/export/maxqda.html:8
+msgid "No format for this purpose is available yet."
+msgstr "Für diesen Zweck ist noch kein Format verfügbar."
+
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:11
+msgid ""
+"One row per segment with start time, speaker and text, as a tab-separated "
+"file or as an OpenDocument spreadsheet. In the tab-separated file, the "
+"columns are separated by tabs, not commas, although the file extension "
+"is .csv, because Oral-History.Digital imports this form."
+msgstr ""
+"Eine Zeile pro Segment mit Startzeit, Sprecher und Text, als "
+"tabulatorgetrennte Datei oder als OpenDocument-Tabelle. In der "
+"tabulatorgetrennten Datei sind die Spalten durch Tabulatoren getrennt, nicht "
+"durch Kommas, obwohl die Dateiendung .csv lautet, weil Oral-History.Digital "
+"diese Form importiert."
+
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:14
+msgid "Example with pause markers:"
+msgstr "Beispiel mit Pausenmarkierungen:"
+
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:24
+#, python-format
+msgid ""
+"Mark pauses of two seconds or longer, for example %(marker)s for a pause of "
+"three seconds"
+msgstr ""
+"Pausen ab zwei Sekunden markieren, zum Beispiel %(marker)s für eine Pause "
+"von drei Sekunden"
+
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:27
+msgid "Download CSV (tab-separated)"
+msgstr "CSV herunterladen (tabulatorgetrennt)"
+
+#: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:31
+msgid "Download ODS"
+msgstr "ODS herunterladen"
+
+#: mmt/transcripts/templates/transcripts/export/reading.html:7
+msgid "A reading version that cannot be edited."
+msgstr "Eine nicht editierbare Lesefassung."
+
+#: mmt/transcripts/templates/transcripts/export/reading.html:14
+msgid "Download PDF"
+msgstr "PDF herunterladen"
+
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:7
+msgid "For sorting and filtering in Excel or LibreOffice Calc."
+msgstr "Zum Sortieren und Filtern in Excel oder LibreOffice Calc."
+
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:13
 msgid "CSV (.csv)"
 msgstr "CSV (.csv)"
 
-#: mmt/transcripts/templates/transcripts/detail.html:78
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:16
 msgid ""
 "One row per segment with start, end, speaker and text, in the format of RFC "
 "4180, for spreadsheets."
@@ -1790,9 +1975,11 @@ msgstr ""
 "Eine Zeile pro Segment mit Start, Ende, Sprecher und Text, im Format nach "
 "RFC 4180, für Tabellenkalkulationen."
 
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:22
 msgid "OpenDocument Spreadsheet (.ods)"
 msgstr "OpenDocument-Tabelle (.ods)"
 
+#: mmt/transcripts/templates/transcripts/export/spreadsheet.html:25
 msgid ""
 "One row per segment with start, end, speaker and text. Start and end are "
 "time values the spreadsheet can calculate with. Opens without an import "
@@ -1802,53 +1989,53 @@ msgstr ""
 "sind Zeitwerte, mit denen die Tabellenkalkulation rechnen kann. Öffnet sich "
 "ohne Importdialog in LibreOffice Calc und Excel."
 
-#: mmt/transcripts/templates/transcripts/detail.html:84
-msgid "TEI XML (.xml)"
-msgstr "TEI-XML (.xml)"
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:7
+msgid "For reading along in a media player."
+msgstr "Zum Mitlesen im Mediaplayer."
 
-#: mmt/transcripts/templates/transcripts/detail.html:87
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:13
+msgid "WebVTT (.vtt)"
+msgstr "WebVTT (.vtt)"
+
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:16
+msgid "Subtitles for video players in web browsers."
+msgstr "Untertitel für Videoplayer in Webbrowsern."
+
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:22
+msgid "SubRip (.srt)"
+msgstr "SubRip (.srt)"
+
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:25
+msgid "Subtitles for desktop video players and video editing software."
+msgstr "Untertitel für Desktop-Videoplayer und Videoschnittprogramme."
+
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:31
+msgid "WebVTT, one cue per word (.vtt)"
+msgstr "WebVTT, ein Cue pro Wort (.vtt)"
+
+#: mmt/transcripts/templates/transcripts/export/subtitles.html:34
 msgid ""
-"One utterance per segment on a timeline, for text corpora and digital "
-"editions."
+"Special format: each word appears on its own with its exact start and end "
+"time. For checking the word timing in a player, not for reading along."
 msgstr ""
-"Eine Äußerung pro Segment auf einer Zeitleiste, für Textkorpora und digitale "
-"Editionen."
+"Spezialformat: Jedes Wort erscheint einzeln mit seiner genauen Start- und "
+"Endzeit. Zum Prüfen der Wortzeiten in einem Player, nicht zum Mitlesen."
 
-#: mmt/transcripts/templates/transcripts/detail.html:93
-msgid "PDF (.pdf)"
-msgstr "PDF (.pdf)"
+#: mmt/transcripts/templates/transcripts/export/word_processor.html:7
+msgid "For revising in Word, LibreOffice or TextEdit."
+msgstr "Für die Nachbearbeitung in Word, LibreOffice oder TextEdit."
 
-#: mmt/transcripts/templates/transcripts/detail.html:102
-msgid "mmt-transcript (.json)"
-msgstr "mmt-transcript (.json)"
+#: mmt/transcripts/templates/transcripts/export/word_processor.html:14
+msgid "Download ODT"
+msgstr "ODT herunterladen"
 
-#: mmt/transcripts/templates/transcripts/detail.html:105
-msgid ""
-"The complete document as this application stores it. Redacted passages are "
-"included in full and only marked as redacted."
-msgstr ""
-"Das vollständige Dokument so, wie diese Anwendung es speichert. Geschwärzte "
-"Passagen sind vollständig enthalten und nur als geschwärzt markiert."
+#: mmt/transcripts/templates/transcripts/export/word_processor.html:19
+msgid "Download RTF"
+msgstr "RTF herunterladen"
 
-#: mmt/transcripts/templates/transcripts/detail.html:111
-msgid "Entities (.json)"
-msgstr "Eigennamen (.json)"
-
-#: mmt/transcripts/templates/transcripts/detail.html:114
-msgid "Beta"
-msgstr "Beta"
-
-#: mmt/transcripts/templates/transcripts/detail.html:115
-msgid ""
-"Persons, places and organizations with their Wikidata IDs and the start and "
-"end times of their mentions."
-msgstr ""
-"Personen, Orte und Organisationen mit ihren Wikidata-IDs und den Start- und "
-"Endzeiten ihrer Erwähnungen."
-
-#: mmt/transcripts/templates/transcripts/detail.html:129
-msgid "Delete transcript"
-msgstr "Transkript löschen"
+#: mmt/transcripts/templates/transcripts/export/word_processor.html:24
+msgid "Download TXT"
+msgstr "TXT herunterladen"
 
 #: mmt/transcripts/validators.py:18
 msgid "The transcript must be a JSON object."
@@ -1899,15 +2086,15 @@ msgid "Word %(word)s in segment %(segment)s must not start after it ends."
 msgstr ""
 "Wort %(word)s in Segment %(segment)s darf nicht nach seinem Ende beginnen."
 
-#: mmt/transcripts/views.py:162
+#: mmt/transcripts/views.py:180
 msgid "Enrichment started."
 msgstr "Anreicherung gestartet."
 
-#: mmt/transcripts/views.py:178
+#: mmt/transcripts/views.py:196
 msgid "Transcript deleted successfully."
 msgstr "Transkript wurde gelöscht."
 
-#: mmt/transcripts/views.py:182
+#: mmt/transcripts/views.py:200
 msgid "Could not delete transcript."
 msgstr "Konnte Transkript nicht löschen."
 
@@ -2070,22 +2257,22 @@ msgstr "Dateiname auf dem Dateisystem"
 msgid "Has playback copy"
 msgstr "Wiedergabekopie vorhanden"
 
-#: mmt/uploaded_files/templates/uploaded_files/create_transcript.html:15
+#: mmt/uploaded_files/templates/uploaded_files/_transcript_table.html:12
+#: mmt/uploaded_files/templates/uploaded_files/_transcript_table.html:33
+msgid "Edit"
+msgstr "Bearbeiten"
+
 #: mmt/uploaded_files/templates/uploaded_files/create_transcript.html:18
 #: mmt/uploaded_files/templates/uploaded_files/create_transcript.html:59
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:93
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:92
 msgid "Add transcript"
 msgstr "Transkript hinzufügen"
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:13
-msgid "Uploads"
-msgstr "Uploads"
-
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:27
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:26
 msgid "This file may be corrupted"
 msgstr "Diese Datei ist möglicherweise beschädigt"
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:28
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:27
 msgid ""
 "The checksum calculated on the server does not match the one from your "
 "browser. The file was likely damaged during transfer or storage. Please "
@@ -2095,40 +2282,21 @@ msgstr ""
 "Browser überein. Die Datei wurde wahrscheinlich bei der Übertragung oder "
 "Speicherung beschädigt. Bitte löschen Sie sie und laden Sie sie erneut hoch."
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:39
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:38
 msgid "This file is still being processed"
 msgstr "Diese Datei wird noch verarbeitet"
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:40
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:39
 msgid "The page reloads automatically once processing has finished."
 msgstr ""
 "Die Seite wird automatisch neu geladen, sobald die Verarbeitung "
 "abgeschlossen ist."
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:51
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:50
 msgid "This file is incomplete"
 msgstr "Diese Datei ist unvollständig"
 
-msgid ""
-"This transcript was generated using AI from the original audio recording. "
-"It may contain errors."
-msgstr ""
-"Dieses Transkript wurde mit KI aus der ursprünglichen Audioaufnahme "
-"erstellt. Es kann Fehler enthalten."
-
-msgid ""
-"If you publish this transcript, display the notice above. You may omit it if "
-"the transcript has undergone substantive human review or editorial control "
-"and a person or organisation takes editorial responsibility for its "
-"publication."
-msgstr ""
-"Wenn Sie dieses Transkript veröffentlichen, zeigen Sie den obigen Hinweis an. "
-"Sie können ihn weglassen, wenn das Transkript einer wesentlichen menschlichen "
-"Überprüfung oder redaktionellen Kontrolle unterzogen wurde und eine Person "
-"oder Organisation die redaktionelle Verantwortung für seine Veröffentlichung "
-"trägt."
-
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:52
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:51
 #, python-format
 msgid ""
 "In order to resume the file, just <a href=\"%(upload_url)s\">upload</a> it "
@@ -2137,7 +2305,7 @@ msgstr ""
 "Um den Upload fortzusetzen, laden Sie die Datei einfach <a "
 "href=\"%(upload_url)s\">erneut hoch</a>."
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:69
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:68
 msgid ""
 "This video can't be played in your browser, likely because of its format. "
 "Please download the file to view it."
@@ -2145,23 +2313,23 @@ msgstr ""
 "Dieses Video kann in Ihrem Browser nicht abgespielt werden, vermutlich wegen "
 "seines Formats. Bitte laden Sie die Datei herunter, um sie anzusehen."
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:88
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:87
 msgid "There are no transcripts yet."
 msgstr "Es gibt noch keine Transkripte."
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:100
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:99
 msgid "New transcription"
 msgstr "Neue Transkription"
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:110
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:109
 msgid "Start transcription"
 msgstr "Transkription starten"
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:114
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:113
 msgid "Transcription is currently unavailable."
 msgstr "Die Transkription ist derzeit nicht verfügbar."
 
-#: mmt/uploaded_files/templates/uploaded_files/detail.html:127
+#: mmt/uploaded_files/templates/uploaded_files/detail.html:126
 msgid "Delete uploaded file"
 msgstr "Hochgeladene Datei löschen"
 
@@ -2213,118 +2381,14 @@ msgstr "Transkription gestartet."
 msgid "Transcript created successfully."
 msgstr "Transkript wurde erstellt."
 
+#~ msgid "Settings"
+#~ msgstr "Einstellungen"
+
+#~ msgid "PDF (.pdf)"
+#~ msgstr "PDF (.pdf)"
+
+#~ msgid "Uploads"
+#~ msgstr "Uploads"
+
 #~ msgid "Subject"
 #~ msgstr "Gegenstand"
-
-msgid "Export transcript"
-msgstr "Transkript exportieren"
-
-msgid "What do you want to do with the transcript?"
-msgstr "Was möchten Sie mit dem Transkript tun?"
-
-msgid "No format for this purpose is available yet."
-msgstr "Für diesen Zweck ist noch kein Format verfügbar."
-
-msgid "Correct and edit"
-msgstr "Korrigieren und bearbeiten"
-
-msgid "For revising in Word, LibreOffice or TextEdit."
-msgstr "Für die Nachbearbeitung in Word, LibreOffice oder TextEdit."
-
-msgid "Read and share"
-msgstr "Lesen und weitergeben"
-
-msgid "A reading version that cannot be edited."
-msgstr "Eine nicht editierbare Lesefassung."
-
-msgid "Analyze as a table"
-msgstr "Als Tabelle auswerten"
-
-msgid "For sorting and filtering in Excel or LibreOffice Calc."
-msgstr "Zum Sortieren und Filtern in Excel oder LibreOffice Calc."
-
-msgid "Subtitles"
-msgstr "Untertitel"
-
-msgid "For reading along in a media player."
-msgstr "Zum Mitlesen im Mediaplayer."
-
-msgid "Analyze in MAXQDA"
-msgstr "In MAXQDA auswerten"
-
-msgid "With timestamps for synchronization with the recording."
-msgstr "Mit Zeitmarken für die Synchronisation mit der Aufnahme."
-
-msgid "Export for Oral-History.Digital"
-msgstr "Export für Oral-History.Digital"
-
-msgid ""
-"One row per segment with start time, speaker and text, as a tab-separated "
-"file or as an OpenDocument spreadsheet. In the tab-separated file, the "
-"columns are separated by tabs, not commas, although the file extension is "
-".csv, because Oral-History.Digital imports this form."
-msgstr ""
-"Eine Zeile pro Segment mit Startzeit, Sprecher und Text, als "
-"tabulatorgetrennte Datei oder als OpenDocument-Tabelle. In der "
-"tabulatorgetrennten Datei sind die Spalten durch Tabulatoren getrennt, nicht "
-"durch Kommas, obwohl die Dateiendung .csv lautet, weil Oral-History.Digital "
-"diese Form importiert."
-
-msgid "Download ODS"
-msgstr "ODS herunterladen"
-
-#, python-format
-msgid ""
-"Mark pauses of two seconds or longer, for example %(marker)s for a pause of "
-"three seconds"
-msgstr ""
-"Pausen ab zwei Sekunden markieren, zum Beispiel %(marker)s für eine Pause von "
-"drei Sekunden"
-
-msgid "Download CSV (tab-separated)"
-msgstr "CSV herunterladen (tabulatorgetrennt)"
-
-msgid "Example with pause markers:"
-msgstr "Beispiel mit Pausenmarkierungen:"
-
-msgid "Encode as TEI"
-msgstr "Als TEI auszeichnen"
-
-msgid "For text corpora and digital editions."
-msgstr "Für Textkorpora und digitale Editionen."
-
-msgid "Process automatically"
-msgstr "Automatisiert weiterverarbeiten"
-
-msgid "For your own scripts and research tools."
-msgstr "Für eigene Skripte und Forschungswerkzeuge."
-
-msgid "Re-import into MMT"
-msgstr "In MMT wieder einlesen"
-
-msgid "A complete copy for a later import into this application."
-msgstr "Eine vollständige Kopie für den späteren Import in diese Anwendung."
-
-msgid "Segment by segment, with exact start and end times"
-msgstr "Segment für Segment, mit genauen Start- und Endzeiten"
-
-msgid "One paragraph per speaker turn"
-msgstr "Ein Absatz pro Redebeitrag"
-
-msgid "Text only"
-msgstr "Nur Text"
-
-msgid "Layout"
-msgstr "Aufbau"
-
-msgid "Download TXT"
-msgstr "TXT herunterladen"
-
-msgid "Download ODT"
-msgstr "ODT herunterladen"
-
-msgid "Download RTF"
-msgstr "RTF herunterladen"
-
-msgid "Download PDF"
-msgstr "PDF herunterladen"
