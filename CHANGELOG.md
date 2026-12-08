@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.8]
+
+- The Quadlet units for the app containers and `mmt-nginx` pass the host user's groups to the container with `GroupAdd=keep-groups`, so that the containers can access user files on a group-owned CIFS mount, and `mmt-nginx` runs as uid 999
+- The AI notice is updated
+- The app dependencies are updated
+
 ## [2026.12.4]
 
 - The `mmt-nginx` image 0.4.0 serves the app over HTTP/1.1 instead of HTTP/2, so that seeking in a video starts playback without waiting for the cancelled range request
