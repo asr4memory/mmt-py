@@ -81,12 +81,17 @@ if SILK_ENABLED:
 if sentry_url:
     sentry_sdk.init(
         dsn=sentry_url,
-        send_default_pii=True,
         traces_sample_rate=0,
+        send_client_reports=False,
+        auto_session_tracking=False,
+        data_collection={
+            'stack_frame_variables': {'mode': 'denylist'},
+        },
         integrations=[
             LoggingIntegration(
-                level=logging.WARNING,
+                level=None,
                 event_level=logging.ERROR,
+                breadcrumb_level=logging.WARNING,
             ),
         ],
     )
