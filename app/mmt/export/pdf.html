@@ -66,14 +66,21 @@
     .meta dd {
       margin: 0;
     }
+    /* A block may break across pages, so that a long speaker turn does not
+       leave the rest of the previous page empty. The speaker and time lines
+       stay on the same page as the first lines of the text. */
     .block {
-      break-inside: avoid;
       margin: 0 0 1rlh;
     }
     .block p {
       font-family: "Noto Serif", serif;
       font-size: 12pt;
       margin: 0;
+      orphans: 2;
+      widows: 2;
+    }
+    .block p:not(:last-child) {
+      break-after: avoid;
     }
     /* The speaker and the time lines consist of styled spans only, so they
        are set in the sans-serif font, the text in the serif font. */
