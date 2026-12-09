@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import views
-from .forms import DocumentExportForm, MaxqdaExportForm
+from .forms import maxqda_form, pdf_form, tei_form, word_processor_form
 
 app_name = 'transcripts'
 
@@ -23,7 +23,7 @@ urlpatterns = [
         views.export_page,
         {
             'template': 'transcripts/export/word_processor.html',
-            'form': DocumentExportForm.for_word_processor,
+            'form': word_processor_form,
         },
         name='export-word-processor',
     ),
@@ -32,7 +32,7 @@ urlpatterns = [
         views.export_page,
         {
             'template': 'transcripts/export/reading.html',
-            'form': DocumentExportForm.for_pdf,
+            'form': pdf_form,
         },
         name='export-reading',
     ),
@@ -53,7 +53,7 @@ urlpatterns = [
         views.export_page,
         {
             'template': 'transcripts/export/maxqda.html',
-            'form': MaxqdaExportForm,
+            'form': maxqda_form,
         },
         name='export-maxqda',
     ),
@@ -66,7 +66,10 @@ urlpatterns = [
     path(
         '<int:pk>/export/digital-edition/',
         views.export_page,
-        {'template': 'transcripts/export/digital_edition.html'},
+        {
+            'template': 'transcripts/export/digital_edition.html',
+            'form': tei_form,
+        },
         name='export-digital-edition',
     ),
     path(

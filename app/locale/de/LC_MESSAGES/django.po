@@ -1853,22 +1853,6 @@ msgstr ""
 msgid "Encode as TEI"
 msgstr "Als TEI auszeichnen"
 
-#: mmt/transcripts/templates/transcripts/export/digital_edition.html:7
-msgid "For text corpora and digital editions."
-msgstr "Für Textkorpora und digitale Editionen."
-
-#: mmt/transcripts/templates/transcripts/export/digital_edition.html:13
-msgid "TEI XML (.xml)"
-msgstr "TEI-XML (.xml)"
-
-#: mmt/transcripts/templates/transcripts/export/digital_edition.html:16
-msgid ""
-"One utterance per segment on a timeline, for text corpora and digital "
-"editions."
-msgstr ""
-"Eine Äußerung pro Segment auf einer Zeitleiste, für Textkorpora und digitale "
-"Editionen."
-
 #: mmt/transcripts/templates/transcripts/export/index.html:8
 msgid "What do you want to do with the transcript?"
 msgstr "Was möchten Sie mit dem Transkript tun?"
@@ -2413,3 +2397,17 @@ msgid ""
 msgstr ""
 "Sprecherbezogene Analyse zusammenhängender Redebeiträge, mit einer Zeitmarke "
 "bei jedem Sprecherwechsel, zum Beispiel für Fokusgruppen"
+
+msgid "One utterance per segment, for digital editions and text corpora"
+msgstr "Eine Äußerung pro Segment, für digitale Editionen und Textkorpora"
+
+msgid ""
+"Word by word after ISO 24624, for linguistic corpus tools such as EXMARaLDA"
+msgstr ""
+"Wort für Wort nach ISO 24624, für linguistische Korpuswerkzeuge wie EXMARaLDA"
+
+msgid "For digital editions, text corpora and linguistic corpus tools."
+msgstr "Für digitale Editionen, Textkorpora und linguistische Korpuswerkzeuge."
+
+msgid "Download TEI XML"
+msgstr "TEI-XML herunterladen"

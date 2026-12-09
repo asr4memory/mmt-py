@@ -16,6 +16,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 
 from mmt.export.document import Layout
+from mmt.export.tei import TeiLayout
 from mmt.projects.use_cases import create_project
 from mmt.transcripts.models import Transcript
 from mmt.uploaded_files.models import UploadedFile
@@ -305,6 +306,26 @@ def test_maxqda_export_rejects_an_unknown_layout(client, alice, transcript):
     client.force_login(alice)
 
     response = client.get(f'/transcripts/{transcript.pk}/export/maxqda/txt/?layout=x')
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+
+
+@pytest.mark.parametrize(
+    ('query', 'layout'), [('', TeiLayout.SEGMENTS), ('?layout=words', TeiLayout.WORDS)]
+)
+def test_tei_export_passes_the_layout(client, alice, transcript, query, layout):
+    client.force_login(alice)
+
+    with patch('mmt.transcripts.views.export_to_tei', return_value=b'<TEI/>') as export:
+        client.get(f'/transcripts/{transcript.pk}/export/tei/{query}')
+
+    assert export.call_args.kwargs['layout'] == layout
+
+
+def test_tei_export_rejects_an_unknown_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/tei/?layout=x')
 
     assert response.status_code == HTTPStatus.BAD_REQUEST
 

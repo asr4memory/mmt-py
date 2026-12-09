@@ -47,9 +47,12 @@ from mmt.export.txt import export_to_txt
 from mmt.transcript_format import schema
 from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.forms import (
-    DocumentExportForm,
-    MaxqdaExportForm,
+    LayoutForm,
     TranscriptLabelForm,
+    maxqda_form,
+    pdf_form,
+    tei_form,
+    word_processor_form,
 )
 from mmt.transcripts.models import Transcript
 from mmt.transcripts.statistics import derive_statistics
@@ -254,7 +257,7 @@ def _export(
 def _export_document(
     request: HttpRequest,
     pk: int,
-    form_class: Callable[..., DocumentExportForm],
+    form_class: Callable[..., LayoutForm],
     write: Callable[[Document], bytes],
     extension: str,
     content_type: str,
@@ -377,7 +380,7 @@ def export_odt(request: HttpRequest, pk: int) -> HttpResponse:
     return _export_document(
         request,
         pk,
-        DocumentExportForm.for_word_processor,
+        word_processor_form,
         text_document,
         'odt',
         'application/vnd.oasis.opendocument.text',
@@ -390,7 +393,7 @@ def export_rtf(request: HttpRequest, pk: int) -> HttpResponse:
     return _export_document(
         request,
         pk,
-        DocumentExportForm.for_word_processor,
+        word_processor_form,
         export_to_rtf,
         'rtf',
         'application/rtf',
@@ -403,7 +406,7 @@ def export_txt(request: HttpRequest, pk: int) -> HttpResponse:
     return _export_document(
         request,
         pk,
-        DocumentExportForm.for_word_processor,
+        word_processor_form,
         export_to_txt,
         'txt',
         'text/plain; charset=utf-8',
@@ -413,7 +416,7 @@ def export_txt(request: HttpRequest, pk: int) -> HttpResponse:
 @require_GET
 @permission_required('transcripts.view_transcript')
 def export_maxqda(request: HttpRequest, pk: int) -> HttpResponse:
-    form = MaxqdaExportForm(request.GET)
+    form = maxqda_form(request.GET)
     if not form.is_valid():
         return HttpResponseBadRequest()
 
@@ -431,6 +434,10 @@ def export_maxqda(request: HttpRequest, pk: int) -> HttpResponse:
 def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
     # The steps of _export, written out: the TEI header needs values from the
     # uploaded file, which _export does not pass to an exporter.
+    form = tei_form(request.GET)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+
     user = request.user
     transcript = get_object_or_404(
         Transcript.objects.select_related('uploaded_file'),
@@ -448,6 +455,7 @@ def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
         media_type=uploaded_file.media_type,
         duration=uploaded_file.duration,
         export_date=timezone.localdate(),
+        layout=form.selected_layout,
     )
     response = HttpResponse(data, content_type='application/tei+xml; charset=utf-8')
     response['Content-Disposition'] = (
@@ -461,7 +469,7 @@ def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
 def export_pdf(request: HttpRequest, pk: int) -> HttpResponse:
     # The steps of _export, written out: the title block needs values from the
     # uploaded file and the project, which _export does not pass to an exporter.
-    form = DocumentExportForm.for_pdf(request.GET)
+    form = pdf_form(request.GET)
     if not form.is_valid():
         return HttpResponseBadRequest()
 

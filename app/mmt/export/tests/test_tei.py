@@ -1,7 +1,10 @@
 import datetime
 import xml.etree.ElementTree as ET
 
+import pytest
+
 from mmt.export import export_to_tei
+from mmt.export.tei import TeiLayout
 from mmt.transcript_format.schema import parse_mmt_content
 
 TEI = '{http://www.tei-c.org/ns/1.0}'
@@ -11,6 +14,7 @@ XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 
 def exported(transcript, **overrides):
     arguments = {
+        'layout': TeiLayout.SEGMENTS,
         'title': 'Interview mit Alice',
         'media_filename': 'interview.wav',
         'media_type': 'audio/wav',
@@ -164,3 +168,147 @@ def test_the_tei_namespace_is_the_default_after_another_is_registered(
     ET.register_namespace('', 'http://www.w3.org/2000/svg')
 
     assert b'\n<TEI xmlns="http://www.tei-c.org/ns/1.0"' in exported(export_transcript)
+
+
+# The word layout, after ISO 24624.
+
+
+def words_root(transcript):
+    return parsed(transcript, layout=TeiLayout.WORDS)
+
+
+def times(root):
+    """Each timeline point's id mapped to its time in seconds."""
+    return {
+        when.get(XML_ID): float(when.get('interval') or 0)
+        for when in root.iter(f'{TEI}when')
+    }
+
+
+def tokens(block):
+    """The tokens of a block's contribution as (tag, text) pairs."""
+    seg = block.find(f'{TEI}u/{TEI}seg')
+    return [
+        (element.tag.removeprefix(TEI), element.text)
+        for element in seg
+        if element.tag != f'{TEI}anchor'
+    ]
+
+
+def test_the_timeline_precedes_the_body_in_the_text(export_transcript):
+    text = words_root(export_transcript).find(f'{TEI}text')
+
+    assert [child.tag for child in text] == [f'{TEI}timeline', f'{TEI}body']
+
+
+def test_every_segment_is_an_annotation_block_from_its_start_to_its_end(
+    export_transcript,
+):
+    root = words_root(export_transcript)
+    points = times(root)
+    blocks = root.findall(f'.//{TEI}body/{TEI}annotationBlock')
+
+    assert [
+        (
+            block.get(XML_ID),
+            block.get('who'),
+            points[block.get('start').removeprefix('#')],
+            points[block.get('end').removeprefix('#')],
+        )
+        for block in blocks
+    ] == [
+        ('sg1', '#s1', 0.0, 4.2),
+        ('sg2', '#s2', 4.2, 7.9),
+        ('sg3', None, 8.5, 10.0),
+    ]
+    seg = blocks[0].find(f'{TEI}u/{TEI}seg')
+    assert seg.get('type') == 'contribution'
+    anchors = seg.findall(f'{TEI}anchor')
+    assert [anchors[0], anchors[-1]] == [seg[0], seg[-1]]
+    assert anchors[0].get('synch') == blocks[0].get('start')
+    assert anchors[-1].get('synch') == blocks[0].get('end')
+
+
+def test_words_and_trailing_punctuation_are_separate_tokens(export_transcript):
+    blocks = words_root(export_transcript).findall(f'.//{TEI}annotationBlock')
+
+    assert tokens(blocks[0]) == [
+        ('w', 'Hi'),
+        ('pc', ','),
+        ('w', 'wie'),
+        ('w', 'geht'),
+        ('w', 'es'),
+        ('w', 'dir'),
+        ('pc', '?'),
+    ]
+
+
+def test_every_word_is_synchronised_to_its_start(export_transcript):
+    root = words_root(export_transcript)
+    points = times(root)
+    words = root.find(f'.//{TEI}annotationBlock').findall(f'.//{TEI}w')
+
+    assert [
+        (w.get(XML_ID), points[w.get('synch').removeprefix('#')]) for w in words
+    ] == [('w1', 0.0), ('w2', 0.4), ('w3', 1.1), ('w4', 1.7), ('w5', 2.1)]
+
+
+def test_a_redacted_run_is_one_word_at_the_start_of_the_run(export_transcript):
+    root = words_root(export_transcript)
+    points = times(root)
+    block = root.findall(f'.//{TEI}annotationBlock')[1]
+
+    assert tokens(block) == [('w', 'Ich'), ('w', 'wohne'), ('w', '[redacted]')]
+    redacted = block.findall(f'.//{TEI}w')[2]
+    assert points[redacted.get('synch').removeprefix('#')] == 5.5
+
+
+def test_a_word_of_punctuation_only_is_a_punctuation_token(export_content):
+    export_content['segments'][2]['words'][1]['word'] = '…'
+    root = words_root(parse_mmt_content(export_content))
+
+    assert tokens(root.findall(f'.//{TEI}annotationBlock')[2]) == [
+        ('w', 'Aha'),
+        ('pc', ','),
+        ('pc', '…'),
+    ]
+
+
+def test_a_pause_within_a_segment_is_between_its_words(export_content):
+    words = export_content['segments'][0]['words']
+    # w2 ends at 1.0; the words after it start 2.5 s later.
+    words[2].update(start=3.5, end=3.7)
+    words[3].update(start=3.8, end=3.9)
+    words[4].update(start=4.0, end=4.2)
+    block = words_root(parse_mmt_content(export_content)).find(
+        f'.//{TEI}annotationBlock'
+    )
+
+    seg = block.find(f'{TEI}u/{TEI}seg')
+    pause = seg.find(f'{TEI}pause')
+    assert pause.get('dur') == 'PT2.5S'
+    assert [child.tag.removeprefix(TEI) for child in seg][3:6] == ['w', 'pause', 'w']
+
+
+@pytest.mark.parametrize(('gap', 'expected'), [(1.9, None), (2.6, 'PT2.6S')])
+def test_a_pause_between_segments_is_in_the_body_between_the_blocks(
+    export_content, gap, expected
+):
+    # sg2 ends at 7.9; sg3 is moved so that it starts gap seconds later.
+    start = 7.9 + gap
+    export_content['segments'][2].update(start=start, end=start + 1.5)
+    export_content['segments'][2]['words'][0].update(start=start, end=start + 0.7)
+    export_content['segments'][2]['words'][1].update(start=start + 0.8, end=start + 1.5)
+    body = words_root(parse_mmt_content(export_content)).find(f'.//{TEI}body')
+
+    children = [child.tag.removeprefix(TEI) for child in body]
+    if expected is None:
+        assert 'pause' not in children
+    else:
+        assert children == [
+            'annotationBlock',
+            'annotationBlock',
+            'pause',
+            'annotationBlock',
+        ]
+        assert body.find(f'{TEI}pause').get('dur') == expected

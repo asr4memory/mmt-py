@@ -4,18 +4,15 @@
 {% block export_content %}
     <h1>{% translate "Encode as TEI" %}</h1>
     {% include "transcripts/export/_ai_generated_notice.html" %}
-    <p class="u-ll u-mt-small">{% translate "For text corpora and digital editions." %}</p>
-    <div class="description-list-wrapper u-mt">
-        <dl class="description-list description-list--columns">
-            <div class="description-list__row">
-                <dt>
-                    <a class="button-link button-link--block"
-                       href="{% url 'transcripts:export-tei' transcript.id %}">{% translate "TEI XML (.xml)" %}</a>
-                </dt>
-                <dd>
-                    {% translate "One utterance per segment on a timeline, for text corpora and digital editions." %}
-                </dd>
-            </div>
-        </dl>
-    </div>
+    <p class="u-ll u-mt-small">{% translate "For digital editions, text corpora and linguistic corpus tools." %}</p>
+    <form method="get" class="stack stack--small u-mt">
+        {% include "transcripts/export/_layout_fieldset.html" %}
+        <div class="cluster">
+            <button type="submit"
+                    class="button button--primary"
+                    formaction="{% url 'transcripts:export-tei' transcript.id %}">
+                {% translate "Download TEI XML" %}
+            </button>
+        </div>
+    </form>
 {% endblock export_content %}
