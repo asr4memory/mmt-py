@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026.12.9]
+
+- Three different MAXQDA exports are added
+- Another TEI export variant offering a word-by-word layout after ISO 24624 is added
+- The PDF export lets a long speaker turn continue on the next page instead of moving it to a new page as a whole
+- Timecodes in the exports keep their last millisecond for times such as 1.001 seconds, which were written as 1.000 before
+
 ## [2026.12.8.2]
 
 - The app uses Sentry SDK 3, sends logged errors to error tracking as before, and redacts local variables with sensitive names in error events
