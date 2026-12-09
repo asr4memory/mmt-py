@@ -1,5 +1,7 @@
 """Timecode arithmetic shared by the subtitle formats."""
 
+from decimal import Decimal
+
 
 def hhmmssmmm(seconds: float, *, millisecond_separator: str = '.') -> str:
     """Format seconds as HH:MM:SS.mmm.
@@ -8,7 +10,9 @@ def hhmmssmmm(seconds: float, *, millisecond_separator: str = '.') -> str:
     Milliseconds are truncated, not rounded, so that a cue never ends after
     the next one starts because of rounding.
     """
-    total_milliseconds = int(seconds * 1000)
+    # Truncated from the shortest decimal representation of the float, so
+    # that 1.001, stored slightly below 1.001, is not truncated to 1.000.
+    total_milliseconds = int(Decimal(str(seconds)) * 1000)
     milliseconds = total_milliseconds % 1000
     total_seconds = total_milliseconds // 1000
     hours, remainder = divmod(total_seconds, 3600)
