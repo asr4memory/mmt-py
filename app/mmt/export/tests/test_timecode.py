@@ -1,4 +1,4 @@
-from mmt.export.timecode import hhmmss, hhmmssmmm
+from mmt.export.timecode import hhmmss, hhmmssmmm, hmmsst
 
 
 def test_zero_is_written_with_every_field_present():
@@ -33,3 +33,14 @@ def test_hhmmss_truncates_to_whole_seconds():
 
 def test_hhmmss_does_not_truncate_hours_at_24():
     assert hhmmss(90001.0) == '25:00:01'
+
+
+def test_hmmsst_pads_minutes_and_seconds_but_not_hours():
+    assert hmmsst(0.0) == '0:00:00.0'
+    assert hmmsst(36003.25) == '10:00:03.2'
+
+
+def test_hmmsst_truncates_to_tenths():
+    assert hmmsst(3.4999) == '0:00:03.4'
+    assert hmmsst(0.3) == '0:00:00.3'
+    assert hmmsst(2.3) == '0:00:02.3'

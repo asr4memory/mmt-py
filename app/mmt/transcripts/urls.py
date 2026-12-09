@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import views
-from .forms import DocumentExportForm
+from .forms import DocumentExportForm, MaxqdaExportForm
 
 app_name = 'transcripts'
 
@@ -51,7 +51,10 @@ urlpatterns = [
     path(
         '<int:pk>/export/maxqda/',
         views.export_page,
-        {'template': 'transcripts/export/maxqda.html'},
+        {
+            'template': 'transcripts/export/maxqda.html',
+            'form': MaxqdaExportForm,
+        },
         name='export-maxqda',
     ),
     path(
@@ -92,5 +95,6 @@ urlpatterns = [
     path('<int:pk>/export/odt/', views.export_odt, name='export-odt'),
     path('<int:pk>/export/rtf/', views.export_rtf, name='export-rtf'),
     path('<int:pk>/export/txt/', views.export_txt, name='export-txt'),
+    path('<int:pk>/export/maxqda/txt/', views.export_maxqda, name='export-maxqda-txt'),
     path('<int:pk>/export/entities/', views.export_entities, name='export-entities'),
 ]

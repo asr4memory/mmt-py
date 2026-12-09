@@ -9,12 +9,11 @@ import csv
 import io
 
 from mmt.export.opendocument import Column, spreadsheet
+from mmt.export.pauses import segment_texts
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.timecode import hhmmssmmm
-from mmt.export.words import word_text
-from mmt.transcript_format.schema import Transcript, Word
+from mmt.transcript_format.schema import Transcript
 
-PAUSE_THRESHOLD = 2.0
 HEADER = ['IN', 'SPEAKER', 'TRANSCRIPT']
 
 
@@ -39,7 +38,9 @@ def export_to_ohd_ods(transcript: Transcript, *, pause_markers: bool) -> bytes:
 
 def _rows(transcript: Transcript, *, pause_markers: bool) -> list[list[str]]:
     speaker_labels = speaker_labels_by_id(transcript)
-    texts = _segment_texts(transcript, pause_markers=pause_markers)
+    texts = segment_texts(
+        transcript, pause_marker=_pause_marker if pause_markers else None
+    )
 
     return [
         [
@@ -51,32 +52,6 @@ def _rows(transcript: Transcript, *, pause_markers: bool) -> list[list[str]]:
     ]
 
 
-def _segment_texts(transcript: Transcript, *, pause_markers: bool) -> list[str]:
-    """The text of each segment, with a pause marker at the position of each pause.
-
-    A gap of at least PAUSE_THRESHOLD seconds between two consecutive words is
-    a pause, also across segments. Its marker follows the word before the gap,
-    so a pause between segments is marked at the end of the preceding one. A
-    run of words of the same redaction is one marker, and a pause within the
-    run is not marked.
-    """
-    texts: list[list[str]] = [[] for _ in transcript.segments]
-    previous: Word | None = None
-    previous_index = 0
-
-    for index, segment in enumerate(transcript.segments):
-        for word in segment.words:
-            continues_redaction = (
-                previous is not None
-                and word.redactionId is not None
-                and word.redactionId == previous.redactionId
-            )
-            if pause_markers and previous is not None and not continues_redaction:
-                gap = word.start - previous.end
-                if gap >= PAUSE_THRESHOLD:
-                    texts[previous_index].append(f'<p{int(gap)}>')
-            if not continues_redaction:
-                texts[index].append(word_text(word))
-            previous, previous_index = word, index
-
-    return [' '.join(words) for words in texts]
+def _pause_marker(seconds: float) -> str:
+    """<pN>, N being the pause in whole seconds, rounded down."""
+    return f'<p{int(seconds)}>'

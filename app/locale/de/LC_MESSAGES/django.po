@@ -1913,10 +1913,6 @@ msgstr "Export für Oral-History.Digital"
 msgid "With timestamps for synchronization with the recording."
 msgstr "Mit Zeitmarken für die Synchronisation mit der Aufnahme."
 
-#: mmt/transcripts/templates/transcripts/export/maxqda.html:8
-msgid "No format for this purpose is available yet."
-msgstr "Für diesen Zweck ist noch kein Format verfügbar."
-
 #: mmt/transcripts/templates/transcripts/export/oral_history_digital.html:11
 msgid ""
 "One row per segment with start time, speaker and text, as a tab-separated "
@@ -2392,3 +2388,28 @@ msgstr "Transkript wurde erstellt."
 
 #~ msgid "Subject"
 #~ msgstr "Gegenstand"
+
+msgid ""
+"A tab-separated text file with the start time and the text, depending on "
+"the layout also the speaker. Pauses of two seconds or longer are marked, for "
+"example [Pause 2,3 s]."
+msgstr ""
+"Eine tabulatorgetrennte Textdatei mit Startzeit und Text, je nach Aufbau "
+"auch mit Sprecher. Pausen ab zwei Sekunden werden markiert, zum Beispiel "
+"[Pause 2,3 s]."
+
+msgid "Download TXT (tab-separated)"
+msgstr "TXT herunterladen (tabulatorgetrennt)"
+
+msgid "Content analysis without speakers, with a timestamp for each segment"
+msgstr "Inhaltsbezogene Analyse ohne Sprecherzuordnung, mit einer Zeitmarke pro Segment"
+
+msgid "Analysis by speaker, with a timestamp for each segment"
+msgstr "Sprecherbezogene Analyse, mit einer Zeitmarke pro Segment"
+
+msgid ""
+"Analysis of speaker turns, with a timestamp at each change of speaker, for "
+"example for focus groups"
+msgstr ""
+"Sprecherbezogene Analyse zusammenhängender Redebeiträge, mit einer Zeitmarke "
+"bei jedem Sprecherwechsel, zum Beispiel für Fokusgruppen"

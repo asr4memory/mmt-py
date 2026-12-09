@@ -278,6 +278,37 @@ def test_txt_export_rejects_an_unknown_layout(client, alice, transcript):
     assert response.status_code == HTTPStatus.BAD_REQUEST
 
 
+def test_maxqda_export_defaults_to_segments_with_speakers(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/maxqda/txt/')
+
+    assert response.status_code == HTTPStatus.OK
+    assert response['Content-Type'] == 'text/plain; charset=utf-8'
+    assert (
+        response['Content-Disposition'] == 'attachment; filename="test_transcript.txt"'
+    )
+    assert response.content.startswith(b'0:00:00.0\tAlice:\t')
+
+
+def test_maxqda_export_follows_the_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(
+        f'/transcripts/{transcript.pk}/export/maxqda/txt/?layout=segments-without-speakers'
+    )
+
+    assert response.content.startswith(b'0:00:00.0\tHi,')
+
+
+def test_maxqda_export_rejects_an_unknown_layout(client, alice, transcript):
+    client.force_login(alice)
+
+    response = client.get(f'/transcripts/{transcript.pk}/export/maxqda/txt/?layout=x')
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+
+
 def test_tei_export_is_an_xml_download_describing_the_uploaded_file(
     client, alice, transcript
 ):

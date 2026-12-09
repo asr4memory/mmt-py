@@ -40,12 +40,17 @@ from mmt.export import (
     export_to_whisperx,
 )
 from mmt.export.document import Document, build_document
+from mmt.export.maxqda import export_to_maxqda
 from mmt.export.opendocument import text_document
 from mmt.export.rtf import export_to_rtf
 from mmt.export.txt import export_to_txt
 from mmt.transcript_format import schema
 from mmt.transcript_format.schema import parse_mmt_content
-from mmt.transcripts.forms import DocumentExportForm, TranscriptLabelForm
+from mmt.transcripts.forms import (
+    DocumentExportForm,
+    MaxqdaExportForm,
+    TranscriptLabelForm,
+)
 from mmt.transcripts.models import Transcript
 from mmt.transcripts.statistics import derive_statistics
 from mmt.transcripts.tasks import enrich_transcript
@@ -400,6 +405,22 @@ def export_txt(request: HttpRequest, pk: int) -> HttpResponse:
         pk,
         DocumentExportForm.for_word_processor,
         export_to_txt,
+        'txt',
+        'text/plain; charset=utf-8',
+    )
+
+
+@require_GET
+@permission_required('transcripts.view_transcript')
+def export_maxqda(request: HttpRequest, pk: int) -> HttpResponse:
+    form = MaxqdaExportForm(request.GET)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+
+    return _export(
+        request,
+        pk,
+        partial(export_to_maxqda, layout=form.selected_layout),
         'txt',
         'text/plain; charset=utf-8',
     )

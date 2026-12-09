@@ -33,3 +33,19 @@ def hhmmss(seconds: float) -> str:
     minutes, whole_seconds = divmod(remainder, 60)
 
     return f'{hours:02d}:{minutes:02d}:{whole_seconds:02d}'
+
+
+def hmmsst(seconds: float) -> str:
+    """Format seconds as H:MM:SS.t, truncated to tenths of a second.
+
+    Hours are not padded. Minutes and seconds have two digits.
+    """
+    # Truncated from the shortest decimal representation of the float, as in
+    # hhmmssmmm, so that a value stored slightly below its decimal value keeps
+    # its last tenth.
+    total_tenths = int(Decimal(str(seconds)) * 10)
+    tenths = total_tenths % 10
+    hours, remainder = divmod(total_tenths // 10, 3600)
+    minutes, whole_seconds = divmod(remainder, 60)
+
+    return f'{hours}:{minutes:02d}:{whole_seconds:02d}.{tenths}'

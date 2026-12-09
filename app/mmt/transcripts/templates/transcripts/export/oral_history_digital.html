@@ -21,7 +21,7 @@
         <label class="checkbox cluster">
             <input type="checkbox" name="pause_markers" class="checkbox__input">
             {# A literal in a template tag is not escaped, so the marker is written as entities. #}
-            <span>{% blocktranslate with marker="&lt;p3&gt;" %}Mark pauses of two seconds or longer, for example {{ marker }} for a pause of three seconds{% endblocktranslate %}</span>
+            <span class="checkbox__label">{% blocktranslate with marker="&lt;p3&gt;" %}Mark pauses of two seconds or longer, for example {{ marker }} for a pause of three seconds{% endblocktranslate %}</span>
         </label>
         <div class="cluster">
             <button type="submit" class="button button--primary">{% translate "Download CSV (tab-separated)" %}</button>
