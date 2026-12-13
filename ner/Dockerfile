@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG PYTHON_VERSION="3.15.2"
+ARG PYTHON_VERSION="3.15.3"
 
 FROM python:"${PYTHON_VERSION}"-slim-trixie AS build
 
