@@ -21,7 +21,7 @@ const i18n = createI18n({ legacy: false, locale: "en", messages: { en } });
 
 function loadedContent(): TranscriptContent {
     return {
-        format: "mmt-transcript",
+        format: "staf",
         version: 1,
         language: "en",
         speakers: [{ id: "spk_1", name: "Alice", color: "#5b9bd5" }],

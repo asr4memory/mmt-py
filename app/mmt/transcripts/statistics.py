@@ -1,10 +1,10 @@
-"""Numbers derived from mmt-transcript content, described in
+"""Numbers derived from staf content, described in
 specs/2026-09-14-transcript-statistics.md.
 """
 
 
 def derive_statistics(content) -> dict:
-    """Numbers derived from mmt-transcript content, for display."""
+    """Numbers derived from staf content, for display."""
     if not isinstance(content, dict):
         content = {}
 

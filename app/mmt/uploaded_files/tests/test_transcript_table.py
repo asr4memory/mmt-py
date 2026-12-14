@@ -48,7 +48,7 @@ def uploaded_file(db, alice):
 # A document with the three values the table shows: a language, no model key
 # at all, and two segments.
 CONTENT = {
-    'format': 'mmt-transcript',
+    'format': 'staf',
     'version': 1,
     'language': 'de',
     'speakers': [],

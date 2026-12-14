@@ -574,7 +574,7 @@ class UploadedFilesViewTests(TestCase, MessagesTestMixin):
 
     @mock.patch('mmt.uploaded_files.views.ensure_transcript_editing_media')
     def test_create_transcript_normalizes_pasted_content(self, mock_ensure):
-        """Pasted Whisper JSON is stored in the normalized mmt-transcript format."""
+        """Pasted Whisper JSON is stored in the normalized staf format."""
         self.client.login(username='alice', password='password')
         uploaded_file = self.uploaded_file
         self.client.post(
@@ -589,7 +589,7 @@ class UploadedFilesViewTests(TestCase, MessagesTestMixin):
             uploaded_file=uploaded_file, label='Normalized'
         )
         content = transcript.content
-        self.assertEqual(content['format'], 'mmt-transcript')
+        self.assertEqual(content['format'], 'staf')
         self.assertEqual(content['version'], 1)
         # The language is taken from the pasted JSON, not from a form field.
         self.assertEqual(content['language'], 'en')
@@ -620,8 +620,8 @@ class UploadedFilesViewTests(TestCase, MessagesTestMixin):
         transcript = Transcript.objects.get(
             uploaded_file=uploaded_file, label='From file'
         )
-        # Content is normalized to the mmt-transcript format on ingestion.
-        self.assertEqual(transcript.content['format'], 'mmt-transcript')
+        # Content is normalized to the staf format on ingestion.
+        self.assertEqual(transcript.content['format'], 'staf')
         self.assertEqual(transcript.content['version'], 1)
         self.assertTrue(transcript.content['segments'][0]['id'].startswith('seg_'))
         self.assertEqual(response.status_code, HTTPStatus.FOUND)

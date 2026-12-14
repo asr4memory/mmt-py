@@ -63,7 +63,7 @@ class NormalizeTranscriptsCommandTests(TestCase):
         transcript = self.make_transcript(whisper_content())
         self.call()
         transcript.refresh_from_db()
-        self.assertEqual(transcript.content['format'], 'mmt-transcript')
+        self.assertEqual(transcript.content['format'], 'staf')
         self.assertEqual(transcript.content['version'], 1)
         segment = transcript.content['segments'][0]
         self.assertTrue(segment['id'].startswith('seg_'))
@@ -97,7 +97,7 @@ class NormalizeTranscriptsCommandTests(TestCase):
 
         good.refresh_from_db()
         bad.refresh_from_db()
-        self.assertEqual(good.content['format'], 'mmt-transcript')
+        self.assertEqual(good.content['format'], 'staf')
         self.assertEqual(bad.content, {})
         self.assertIn(str(bad.pk), err)
 

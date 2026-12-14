@@ -6,7 +6,7 @@ from mmt.transcripts.models import Transcript
 
 class Command(BaseCommand):
     help = (
-        'Bring every stored transcript up to the current mmt-transcript format '
+        'Bring every stored transcript up to the current staf format '
         'by running it through normalize_content. Idempotent: already-normalized '
         'transcripts are left unchanged (ids preserved).'
     )

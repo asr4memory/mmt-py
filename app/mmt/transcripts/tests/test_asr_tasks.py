@@ -224,7 +224,7 @@ def test_sweep_ingests_a_succeeded_job(submitted_job):
     assert transcript is not None
     assert transcript.uploaded_file == submitted_job.uploaded_file
     assert transcript.label == 'ASR (2026-11-02 14:05)'
-    assert transcript.content['format'] == 'mmt-transcript'
+    assert transcript.content['format'] == 'staf'
     assert transcript.content['segments'][0]['words'][0]['word'] == 'Guten'
 
 

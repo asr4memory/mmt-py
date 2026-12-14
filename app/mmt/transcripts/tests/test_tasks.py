@@ -18,7 +18,7 @@ from mmt.uploaded_files.models import UploadedFile
 User = get_user_model()
 
 ORIGINAL_CONTENT = {
-    'format': 'mmt-transcript',
+    'format': 'staf',
     'version': 1,
     'language': 'en',
     'speakers': [],
@@ -53,7 +53,7 @@ ORIGINAL_CONTENT = {
 # Three segments, two speakers: seg_1/seg_2 share spk_a (one turn), seg_3
 # is spk_b — so 2 turn batches but 3 segment batches.
 TURNS_CONTENT = {
-    'format': 'mmt-transcript',
+    'format': 'staf',
     'version': 1,
     'speakers': [
         {'id': 'spk_a', 'name': 'A', 'color': '#5b9bd5'},

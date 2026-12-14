@@ -35,7 +35,7 @@ def whisper_input():
 
 def test_adds_format_and_version():
     result = normalize_content(whisper_input())
-    assert result.format == 'mmt-transcript'
+    assert result.format == 'staf'
     assert result.version == 1
 
 

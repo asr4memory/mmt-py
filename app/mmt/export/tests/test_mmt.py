@@ -16,5 +16,5 @@ def test_redacted_words_are_not_replaced(export_transcript):
 def test_the_file_is_indented_and_not_ascii_escaped(export_transcript):
     result = export_to_mmt(export_transcript).decode('utf-8')
 
-    assert result.startswith('{\n  "format": "mmt-transcript",')
+    assert result.startswith('{\n  "format": "staf",')
     assert 'schön.' in result

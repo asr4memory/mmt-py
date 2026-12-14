@@ -113,7 +113,7 @@ async function loadTranscript() {
     const path = `/transcripts/${props.id}/json/`;
     const result = await fetch(path);
     const json = await result.json();
-    // Content is born/migrated normalized (mmt-transcript), so consume it
+    // Content is born/migrated normalized (staf), so consume it
     // as-is: ids and speakers come straight from the file.
     segments.value = json.segments;
     store.loadSpeakers(json.speakers);
@@ -163,7 +163,7 @@ async function saveTranscript() {
         await updateTranscript(
             props.id,
             {
-                format: "mmt-transcript",
+                format: "staf",
                 version: 1,
                 language: language.value,
                 model: model.value,

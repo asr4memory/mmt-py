@@ -5,14 +5,14 @@ from mmt.transcript_format.schema import parse_mmt_content
 
 
 def content_with_words(words, *, segments=None, speaker_ids=None):
-    """An mmt-transcript whose single segment holds the given words, or the
+    """A staf document whose single segment holds the given words, or the
     given list of word-lists as separate segments. ``speaker_ids`` assigns
     one speakerId per segment (default: all None); the speakers list is
     derived from the distinct non-null ids."""
     word_lists = segments if segments is not None else [words]
     speaker_ids = speaker_ids or [None] * len(word_lists)
     return {
-        'format': 'mmt-transcript',
+        'format': 'staf',
         'version': 1,
         'speakers': [
             {'id': speaker_id, 'name': speaker_id, 'color': '#5b9bd5'}

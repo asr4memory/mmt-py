@@ -13,22 +13,22 @@ def _new_id(prefix: str) -> str:
 
 
 def normalize_content(content: dict) -> Transcript:
-    """Bring stored content up to the current mmt-transcript version.
+    """Bring stored content up to the current staf version.
 
-    Version-aware and idempotent: content that is already mmt-transcript is
+    Version-aware and idempotent: content that is already staf is
     re-validated and returned unchanged (ids are preserved); legacy Whisper
     input (no format/version) is upgraded. Assumes Whisper input has already
     passed validate_whisper_input().
 
     Args:
         content: Either lenient Whisper/whisperX output (a dict with a
-            ``segments`` list) or an already-normalized mmt-transcript dict.
+            ``segments`` list) or an already-normalized staf dict.
 
     Returns:
         A validated ``Transcript`` model. Persist it as JSON with
         ``.model_dump()``.
     """
-    if content.get('format') == 'mmt-transcript':
+    if content.get('format') == 'staf':
         return parse_mmt_content(content)
 
     return _whisper_to_mmt(content)
@@ -155,7 +155,7 @@ def _whisper_to_mmt(whisper: dict) -> Transcript:
     model = _optional_string(whisper.get('model'))
 
     result = {
-        'format': 'mmt-transcript',
+        'format': 'staf',
         'version': 1,
         'language': language,
         'model': model,

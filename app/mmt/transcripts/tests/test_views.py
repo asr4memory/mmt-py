@@ -21,7 +21,7 @@ User = get_user_model()
 
 def valid_mmt_content():
     return {
-        'format': 'mmt-transcript',
+        'format': 'staf',
         'version': 1,
         'speakers': [{'id': 'spk_1', 'name': 'Alice', 'color': '#5b9bd5'}],
         'entities': {},
@@ -224,7 +224,7 @@ class TranscriptViewTests(TestCase, MessagesTestMixin):
         self.assertJSONEqual(response.content, {'message': 'No fields to update.'})
 
     def test_update_transcript_invalid_content(self):
-        """Update transcript rejects content that is not a valid mmt-transcript."""
+        """Update transcript rejects content that is not a valid staf document."""
         self.client.login(username='alice', password='password')
 
         content = valid_mmt_content()

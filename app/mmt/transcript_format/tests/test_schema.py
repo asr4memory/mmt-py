@@ -6,7 +6,7 @@ from mmt.transcript_format.schema import parse_mmt_content
 
 def valid_content():
     return {
-        'format': 'mmt-transcript',
+        'format': 'staf',
         'version': 1,
         'speakers': [{'id': 'spk_1', 'name': 'Alice', 'color': '#5b9bd5'}],
         'entities': {},

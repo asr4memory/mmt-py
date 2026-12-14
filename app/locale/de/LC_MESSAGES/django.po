@@ -1798,16 +1798,18 @@ msgid "A complete copy for a later import into this application."
 msgstr "Eine vollständige Kopie für den späteren Import in diese Anwendung."
 
 #: mmt/transcripts/templates/transcripts/export/backup.html:12
-msgid "mmt-transcript (.json)"
-msgstr "mmt-transcript (.json)"
+msgid "staf (.json)"
+msgstr "staf (.json)"
 
 #: mmt/transcripts/templates/transcripts/export/backup.html:15
 msgid ""
-"The complete document as this application stores it. Redacted passages are "
-"included in full and only marked as redacted."
+"The complete document in the Speech Transcript Annotation Format (staf), as "
+"this application stores it. Redacted passages are included in full and only "
+"marked as redacted."
 msgstr ""
-"Das vollständige Dokument so, wie diese Anwendung es speichert. Geschwärzte "
-"Passagen sind vollständig enthalten und nur als geschwärzt markiert."
+"Das vollständige Dokument im Speech Transcript Annotation Format (staf), so "
+"wie diese Anwendung es speichert. Geschwärzte Passagen sind vollständig "
+"enthalten und nur als geschwärzt markiert."
 
 #: mmt/transcripts/templates/transcripts/export/data.html:3
 #: mmt/transcripts/templates/transcripts/export/data.html:5

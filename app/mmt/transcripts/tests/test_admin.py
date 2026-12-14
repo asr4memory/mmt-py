@@ -31,7 +31,7 @@ def transcript(db):
     )
     return Transcript.objects.create(
         label='Test transcript',
-        content={'format': 'mmt-transcript', 'version': 1, 'segments': []},
+        content={'format': 'staf', 'version': 1, 'segments': []},
         uploaded_file=uploaded_file,
     )
 
@@ -75,4 +75,4 @@ def test_change_form_shows_content(superuser_client, transcript):
     )
 
     assert response.status_code == HTTPStatus.OK
-    assert 'mmt-transcript' in response.content.decode()
+    assert '&quot;format&quot;: &quot;staf&quot;' in response.content.decode()

@@ -106,7 +106,7 @@ class Segment(BaseModel):
 class Transcript(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
-    format: Literal['mmt-transcript']
+    format: Literal['staf']
     version: Literal[1]
     # ISO 639-1 code; None when unknown. Optional with a None default, so
     # content stored before the field existed still validates within version 1.
@@ -250,7 +250,7 @@ class Transcript(BaseModel):
 
 
 def parse_mmt_content(content) -> Transcript:
-    """Parse our own mmt-transcript format (version 1) strictly into a Transcript.
+    """Parse the staf format (version 1) strictly into a Transcript.
 
     Structure, types, enums, the colour format, and the relational invariants
     are all expressed on the Pydantic models above. This guards data the

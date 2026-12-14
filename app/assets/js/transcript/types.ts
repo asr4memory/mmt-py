@@ -67,7 +67,7 @@ export interface TranscriptSegment {
 }
 
 export interface TranscriptContent {
-    format: "mmt-transcript";
+    format: "staf";
     version: number;
     language?: string | null;
     model?: string | null;

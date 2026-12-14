@@ -1,4 +1,4 @@
-"""Export the stored mmt-transcript document, unredacted."""
+"""Export the stored staf document, unredacted."""
 
 import json
 

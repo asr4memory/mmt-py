@@ -98,7 +98,7 @@ def test_mmt_export_is_a_json_download_of_the_stored_content(client, alice, tran
         response['Content-Disposition'] == 'attachment; filename="test_transcript.json"'
     )
     document = json.loads(response.content)
-    assert document['format'] == 'mmt-transcript'
+    assert document['format'] == 'staf'
     assert document['redactions'] == transcript.content['redactions']
 
 
