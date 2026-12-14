@@ -20,7 +20,7 @@ Each `create-*` script runs one container. Usage:
 of tag exist, for that image and for the other three as well: a version such as
 `2026.9.18`, which is published once and from then on always refers to the same
 image; a commit hash, which is published for every build and is likewise fixed;
-and `latest`, which follows the newest build of master and therefore moves.
+and `latest`, which follows the newest build of main and therefore moves.
 Production uses a version.
 
 The version tag of `mmt-app` is built from the git tag that `release.sh`

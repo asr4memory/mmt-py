@@ -1,6 +1,6 @@
 name: App Docker image
 
-# The build of the current state of master. It publishes the latest tag and a
+# The build of the current state of main. It publishes the latest tag and a
 # tag named after the commit, so that every build is addressable and no tag is
 # ever replaced by a different image. The tag named after the version is not
 # written here but by "App release Docker image", which runs once per release.
@@ -8,7 +8,7 @@ on:
   workflow_run:
     workflows: ["App Tests"]
     types: [completed]
-    branches: ["master"]
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      # The commit that was tested, which is not necessarily the head of master
+      # The commit that was tested, which is not necessarily the head of main
       # by the time this workflow starts.
       - name: Checkout repo
         uses: actions/checkout@v7

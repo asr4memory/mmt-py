@@ -3,7 +3,7 @@ name: ASR Tests
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - "asr/**"
   pull_request:

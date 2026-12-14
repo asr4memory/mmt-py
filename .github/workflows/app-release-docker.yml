@@ -3,7 +3,7 @@ name: App release Docker image
 # The build of a release. release.sh bumps the version in app/pyproject.toml
 # and creates the matching git tag in the same commit, so the tag is pushed
 # once and the image tag named after the version is written once and then
-# stays on that image. The latest tag is not written here; it follows master.
+# stays on that image. The latest tag is not written here; it follows main.
 on:
   push:
     tags:

@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows: ["NER Tests"]
     types: [completed]
-    branches: ["master"]
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      # The commit that was tested, which is not necessarily the head of master
+      # The commit that was tested, which is not necessarily the head of main
       # by the time this workflow starts. On a manual run the reference is empty
       # and the selected branch is checked out.
       - name: Checkout repo

@@ -1,11 +1,11 @@
 name: nginx Docker image
 
 # The proxy has no test suite, so the image is built directly on a push to
-# master that changes nginx/**. It can also be started from the Actions tab,
+# main that changes nginx/**. It can also be started from the Actions tab,
 # selecting the branch to build from.
 on:
   push:
-    branches: ["master"]
+    branches: ["main"]
     paths:
       - "nginx/**"
       - ".github/workflows/nginx-docker.yml"

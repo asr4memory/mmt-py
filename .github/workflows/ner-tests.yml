@@ -3,7 +3,7 @@ name: NER Tests
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - "ner/**"
   pull_request:

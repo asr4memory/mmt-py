@@ -3,7 +3,7 @@ name: App Tests
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - "app/**"
       - ".github/workflows/app-tests.yml"
