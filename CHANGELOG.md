@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.14]
+
+- The transcript format is named staf (Speech Transcript Annotation Format), and the backup export writes `"format": "staf"`. The migration `transcripts.0011_rename_format_to_staf` renames the format of the stored transcripts
+- The transcript format, the Whisper import and the exporters come from the separate `staf` package, which also holds the format description
+- The app and the NER service run on Python 3.15.3
+
 ## [2026.12.9]
 
 - Three different MAXQDA exports are added
