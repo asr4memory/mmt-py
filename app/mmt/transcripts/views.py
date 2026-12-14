@@ -24,28 +24,27 @@ from django.views.decorators.http import (
     require_POST,
 )
 from staf import parse_staf_content
-from staf.format import schema
-
-from mmt.core.utils import filename_safe
-from mmt.export import (
+from staf.export import (
     export_to_csv,
     export_to_entities,
-    export_to_mmt,
+    export_to_maxqda,
     export_to_ods,
+    export_to_odt,
     export_to_ohd,
     export_to_ohd_ods,
     export_to_pdf,
+    export_to_rtf,
     export_to_srt,
+    export_to_staf,
     export_to_tei,
+    export_to_txt,
     export_to_vtt,
     export_to_vtt_words,
     export_to_whisperx,
 )
-from mmt.export.document import Document, build_document
-from mmt.export.maxqda import export_to_maxqda
-from mmt.export.opendocument import text_document
-from mmt.export.rtf import export_to_rtf
-from mmt.export.txt import export_to_txt
+from staf.format import schema
+
+from mmt.core.utils import filename_safe
 from mmt.transcripts.forms import (
     LayoutForm,
     TranscriptLabelForm,
@@ -258,7 +257,7 @@ def _export_document(
     request: HttpRequest,
     pk: int,
     form_class: Callable[..., LayoutForm],
-    write: Callable[[Document], bytes],
+    export: Callable[..., bytes],
     extension: str,
     content_type: str,
 ) -> HttpResponse:
@@ -271,13 +270,13 @@ def _export_document(
     transcript = get_object_or_404(
         Transcript, pk=pk, uploaded_file__project__user=request.user
     )
-    document = build_document(
+    data = export(
         parse_staf_content(transcript.content),
         title=transcript.label,
         layout=form.selected_layout,
     )
 
-    response = HttpResponse(write(document), content_type=content_type)
+    response = HttpResponse(data, content_type=content_type)
     response['Content-Disposition'] = (
         f'attachment; filename="{_export_filename(transcript, extension)}"'
     )
@@ -296,8 +295,8 @@ def _export_filename(transcript: Transcript, extension: str) -> str:
 
 @require_GET
 @permission_required('transcripts.view_transcript')
-def export_mmt(request: HttpRequest, pk: int) -> HttpResponse:
-    return _export(request, pk, export_to_mmt, 'json', 'application/json')
+def export_staf(request: HttpRequest, pk: int) -> HttpResponse:
+    return _export(request, pk, export_to_staf, 'json', 'application/json')
 
 
 @require_GET
@@ -381,7 +380,7 @@ def export_odt(request: HttpRequest, pk: int) -> HttpResponse:
         request,
         pk,
         word_processor_form,
-        text_document,
+        export_to_odt,
         'odt',
         'application/vnd.oasis.opendocument.text',
     )
@@ -456,6 +455,7 @@ def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
         duration=uploaded_file.duration,
         export_date=timezone.localdate(),
         layout=form.selected_layout,
+        exported_by='the Media Management Tool',
     )
     response = HttpResponse(data, content_type='application/tei+xml; charset=utf-8')
     response['Content-Disposition'] = (

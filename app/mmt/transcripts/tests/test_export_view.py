@@ -15,8 +15,6 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 
-from mmt.export.document import Layout
-from mmt.export.tei import TeiLayout
 from mmt.projects.use_cases import create_project
 from mmt.transcripts.models import Transcript
 from mmt.uploaded_files.models import UploadedFile
@@ -87,10 +85,12 @@ def test_whisperx_export_is_a_json_download(client, alice, transcript):
     assert len(document['segments']) == 3
 
 
-def test_mmt_export_is_a_json_download_of_the_stored_content(client, alice, transcript):
+def test_staf_export_is_a_json_download_of_the_stored_content(
+    client, alice, transcript
+):
     client.force_login(alice)
 
-    response = client.get(f'/transcripts/{transcript.pk}/export/mmt/')
+    response = client.get(f'/transcripts/{transcript.pk}/export/staf/')
 
     assert response.status_code == HTTPStatus.OK
     assert response['Content-Type'] == 'application/json'
@@ -311,7 +311,7 @@ def test_maxqda_export_rejects_an_unknown_layout(client, alice, transcript):
 
 
 @pytest.mark.parametrize(
-    ('query', 'layout'), [('', TeiLayout.SEGMENTS), ('?layout=words', TeiLayout.WORDS)]
+    ('query', 'layout'), [('', 'segments'), ('?layout=words', 'words')]
 )
 def test_tei_export_passes_the_layout(client, alice, transcript, query, layout):
     client.force_login(alice)
@@ -349,6 +349,7 @@ def test_tei_export_is_an_xml_download_describing_the_uploaded_file(
     assert '<title>Test transcript</title>' in content
     assert 'dur="PT600S"' in content
     assert 'url="test_file.mp4" mimeType="video/mp4"' in content
+    assert 'Exported from the Media Management Tool on ' in content
 
 
 def test_tei_export_of_another_users_transcript_is_not_found(client, bob, transcript):
@@ -402,7 +403,7 @@ def test_pdf_export_is_a_pdf_download(client, alice, transcript):
 
 @pytest.mark.parametrize(
     ('query', 'layout'),
-    [('', Layout.TURNS), ('?layout=segments', Layout.SEGMENTS)],
+    [('', 'turns'), ('?layout=segments', 'segments')],
 )
 def test_pdf_export_passes_the_layout(client, alice, transcript, query, layout):
     client.force_login(alice)

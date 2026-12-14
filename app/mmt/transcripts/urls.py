@@ -84,7 +84,7 @@ urlpatterns = [
         {'template': 'transcripts/export/backup.html'},
         name='export-backup',
     ),
-    path('<int:pk>/export/mmt/', views.export_mmt, name='export-mmt'),
+    path('<int:pk>/export/staf/', views.export_staf, name='export-staf'),
     path('<int:pk>/export/whisperx/', views.export_whisperx, name='export-whisperx'),
     path('<int:pk>/export/vtt/', views.export_vtt, name='export-vtt'),
     path('<int:pk>/export/vtt-words/', views.export_vtt_words, name='export-vtt-words'),
