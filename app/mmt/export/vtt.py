@@ -1,10 +1,11 @@
 """Export as WebVTT: one cue per segment for reading along, or one cue per word
 for checking the word timing in a player."""
 
+from staf.format.schema import Segment, Transcript, Word
+
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.timecode import hhmmssmmm
 from mmt.export.words import segment_text, word_text
-from mmt.transcript_format.schema import Segment, Transcript, Word
 
 
 def export_to_vtt(transcript: Transcript) -> bytes:

@@ -9,11 +9,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
 
+from staf.format.schema import Transcript
+
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.timecode import hhmmss, hhmmssmmm
 from mmt.export.turns import speaker_turns
 from mmt.export.words import segment_text
-from mmt.transcript_format.schema import Transcript
 
 NO_SPEAKER = '[no speaker]'
 

@@ -1049,6 +1049,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "python-magic" },
     { name = "sentry-sdk" },
+    { name = "staf" },
     { name = "weasyprint" },
     { name = "whitenoise" },
 ]
@@ -1086,6 +1087,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = "~=1.2" },
     { name = "python-magic", specifier = ">=0.4.27" },
     { name = "sentry-sdk", specifier = "~=3.0" },
+    { name = "staf", specifier = "==0.2.1" },
     { name = "weasyprint", specifier = ">=69.0" },
     { name = "whitenoise", specifier = "~=6.9" },
 ]
@@ -1718,6 +1720,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/7e/e0/361c764ea58cc1a75f7b4b424a74b08449db8bfa5e9199c7275999fdd1b9/sqlparse-0.6.1.tar.gz", hash = "sha256:ca722573f848ff2d30e40ea30f53a104b7dea7635ea9285891263eb2c58fb6e7", size = 182236, upload-time = "2026-11-01T18:06:45.951Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/df/ff/2fee788e82e75be8f210c65c5d103bf44c880e3769c884652a4cd911b8ba/sqlparse-0.6.1-py3-none-any.whl", hash = "sha256:3be5a72d04c873d690d7c6dedd33d6fae2ef82759881ceec02fc2efd0cba564f", size = 51200, upload-time = "2026-11-01T18:06:47.434Z" },
+]
+
+[[package]]
+name = "staf"
+version = "0.2.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jinja2" },
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cd/62/04c8a4578e754df02d6160a90cd1080d70a5531f2b1d4f1ce84f293d2e83/staf-0.2.1.tar.gz", hash = "sha256:4205929cf94d0aceff7a4574e33e2d565f51ada7996de1837b109fc074544689", size = 1122040, upload-time = "2026-12-14T11:57:10.329Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/14/17/f4835740bdb9d81ed7ccb8030ec557b6786d6654c59dde52d5b3ba9f6a38/staf-0.2.1-py3-none-any.whl", hash = "sha256:36a72778f7229677763314eba7428da6cbf2a42a46028be0d59c0bcde7f0268b", size = 1130758, upload-time = "2026-12-14T11:57:08.732Z" },
 ]
 
 [[package]]

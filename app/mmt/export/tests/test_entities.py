@@ -1,7 +1,8 @@
 import json
 
+from staf import parse_staf_content
+
 from mmt.export import export_to_entities
-from mmt.transcript_format.normalize import normalize_content
 
 
 def exported(transcript, duration=0):
@@ -20,7 +21,7 @@ def test_linked_mentions_are_listed_under_their_entity(export_content):
     export_content['mentions']['m3'] = {'type': 'PER', 'score': 1.0, 'entityId': 'e2'}
     export_content['segments'][0]['words'][3]['mentionId'] = 'm2'
     export_content['segments'][2]['words'][1]['mentionId'] = 'm3'
-    transcript = normalize_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     assert exported(transcript)['entities'] == [
         {
@@ -47,7 +48,7 @@ def test_entity_without_mentions_is_left_out(export_content):
         'type': 'PER',
         'wikidataId': None,
     }
-    transcript = normalize_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     assert exported(transcript)['entities'] == []
 

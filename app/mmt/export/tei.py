@@ -11,11 +11,12 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from enum import StrEnum
 
+from staf.format.schema import Segment, Transcript
+
 from mmt.export.pauses import PAUSE_THRESHOLD
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.words import segment_text, word_text
 from mmt.media.media_types import MediaKind, media_kind
-from mmt.transcript_format.schema import Segment, Transcript
 
 TEI_NAMESPACE = 'http://www.tei-c.org/ns/1.0'
 XML_ID = '{http://www.w3.org/XML/1998/namespace}id'

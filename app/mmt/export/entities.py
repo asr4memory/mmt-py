@@ -2,7 +2,7 @@
 
 import json
 
-from mmt.transcript_format.schema import Transcript
+from staf.format.schema import Transcript
 
 
 def export_to_entities(transcript: Transcript, *, duration: int) -> bytes:

@@ -6,10 +6,11 @@ the spreadsheet can calculate with them.
 
 import datetime
 
+from staf.format.schema import Transcript
+
 from mmt.export.opendocument import Cell, Column, spreadsheet
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.words import segment_text
-from mmt.transcript_format.schema import Transcript
 
 COLUMNS = [
     Column('index', '1.5cm'),

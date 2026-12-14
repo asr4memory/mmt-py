@@ -1,14 +1,13 @@
 import json
 
+import pydantic
 from django import forms
-from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django_json_widget.widgets import JSONEditorWidget
+from staf import from_whisper
 
-from mmt.transcript_format.normalize import normalize_content
 from mmt.transcripts.asr import AsrInfo
 from mmt.transcripts.models import WHISPERX_LANGUAGES, Transcript, TranscriptionJob
-from mmt.transcripts.validators import validate_whisper_input
 from mmt.uploaded_files.models import UploadedFile
 
 
@@ -100,25 +99,28 @@ class TranscriptForm(forms.ModelForm):
                         _('The uploaded file is not valid JSON.'),
                     )
                 else:
-                    try:
-                        validate_whisper_input(cleaned_data['content'])
-                    except ValidationError as error:
-                        self.add_error('content_file', error)
-                    else:
-                        cleaned_data['content'] = normalize_content(
-                            cleaned_data['content']
-                        ).model_dump()
+                    self._convert_whisper_input(cleaned_data, 'content_file')
         else:
             if cleaned_data.get('content') in (None, ''):
                 self.add_error('content', _('Please paste the transcript JSON.'))
             else:
-                try:
-                    validate_whisper_input(cleaned_data['content'])
-                except ValidationError as error:
-                    self.add_error('content', error)
-                else:
-                    cleaned_data['content'] = normalize_content(
-                        cleaned_data['content']
-                    ).model_dump()
+                self._convert_whisper_input(cleaned_data, 'content')
 
         return cleaned_data
+
+    def _convert_whisper_input(self, cleaned_data: dict, field: str) -> None:
+        """Replace the Whisper input in cleaned_data with staf content, or add
+        each problem from_whisper finds as an error of field."""
+        try:
+            transcript = from_whisper(cleaned_data['content'])
+        except pydantic.ValidationError as error:
+            self.add_error(
+                field,
+                [
+                    f'{".".join(str(part) for part in problem["loc"])}: '
+                    f'{problem["msg"]}'
+                    for problem in error.errors()
+                ],
+            )
+        else:
+            cleaned_data['content'] = transcript.model_dump()

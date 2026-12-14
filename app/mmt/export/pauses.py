@@ -2,8 +2,9 @@
 
 from collections.abc import Callable
 
+from staf.format.schema import Transcript, Word
+
 from mmt.export.words import word_text
-from mmt.transcript_format.schema import Transcript, Word
 
 PAUSE_THRESHOLD = 2.0
 

@@ -669,9 +669,7 @@ class UploadedFilesViewTests(TestCase, MessagesTestMixin):
                 uploaded_file=uploaded_file, label='Invalid format'
             ).exists()
         )
-        self.assertContains(
-            response, 'The transcript must contain a non-empty list of segments.'
-        )
+        self.assertContains(response, 'segments: Field required')
 
     def test_create_transcript_post_from_file_invalid_format(self):
         """Uploaded JSON without word timestamps re-renders the form with an error."""
@@ -700,10 +698,7 @@ class UploadedFilesViewTests(TestCase, MessagesTestMixin):
                 uploaded_file=uploaded_file, label='Invalid format'
             ).exists()
         )
-        self.assertContains(
-            response,
-            'Word 1 in segment 1 must have numeric start and end timestamps.',
-        )
+        self.assertContains(response, 'segments.0.words.0.start: Field required')
 
     def test_create_transcript_post_logged_out(self):
         """Transcript view redirects if logged out."""

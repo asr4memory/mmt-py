@@ -7,9 +7,10 @@ library's csv module.
 import csv
 import io
 
+from staf.format.schema import Transcript
+
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.words import segment_text
-from mmt.transcript_format.schema import Transcript
 
 
 def export_to_csv(transcript: Transcript) -> bytes:

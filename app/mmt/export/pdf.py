@@ -3,9 +3,9 @@
 from pathlib import Path
 
 import jinja2
+from staf.format.schema import Transcript
 
 from mmt.export.document import Layout, build_document
-from mmt.transcript_format.schema import Transcript
 
 PACKAGE_DIRECTORY = Path(__file__).parent
 # The bundled fonts, so that the PDF looks the same on every server. The

@@ -8,11 +8,12 @@ has no end times, so pauses are written into the text as <pN> markers.
 import csv
 import io
 
+from staf.format.schema import Transcript
+
 from mmt.export.opendocument import Column, spreadsheet
 from mmt.export.pauses import segment_texts
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.timecode import hhmmssmmm
-from mmt.transcript_format.schema import Transcript
 
 HEADER = ['IN', 'SPEAKER', 'TRANSCRIPT']
 

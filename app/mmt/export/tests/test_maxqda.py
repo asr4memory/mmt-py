@@ -1,7 +1,7 @@
 import pytest
+from staf import parse_staf_content
 
 from mmt.export.maxqda import MaxqdaLayout, export_to_maxqda
-from mmt.transcript_format.schema import parse_mmt_content
 
 
 def exported(transcript, layout):
@@ -39,7 +39,7 @@ def test_one_line_per_speaker_turn(export_content):
     export_content['segments'][2]['end'] = 12.0
     export_content['segments'][2]['words'][0].update(start=10.5, end=11.2)
     export_content['segments'][2]['words'][1].update(start=11.3, end=12.0)
-    transcript = parse_mmt_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     assert exported(transcript, MaxqdaLayout.TURNS) == (
         '0:00:00.0\tAlice:\tHi, wie geht es dir? [Pause 2,5 s] Ich wohne [redacted]\n'
@@ -59,7 +59,7 @@ def test_a_pause_is_marked_in_seconds_with_one_decimal_place_at_its_position(
     words[2].update(start=next_start, end=next_start + 0.2)
     words[3].update(start=next_start + 0.3, end=next_start + 0.5)
     words[4].update(start=next_start + 0.6, end=4.2)
-    transcript = parse_mmt_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     first_line = exported(transcript, MaxqdaLayout.SEGMENTS).splitlines()[0]
 

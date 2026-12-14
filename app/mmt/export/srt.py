@@ -1,9 +1,10 @@
 """Export as SubRip: one numbered block per segment, for a video player."""
 
+from staf.format.schema import Segment, Transcript
+
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.timecode import hhmmssmmm
 from mmt.export.words import segment_text
-from mmt.transcript_format.schema import Segment, Transcript
 
 
 def export_to_srt(transcript: Transcript) -> bytes:

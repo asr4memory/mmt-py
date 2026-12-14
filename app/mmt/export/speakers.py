@@ -1,6 +1,6 @@
 """Resolving speakers to the labels the formats write."""
 
-from mmt.transcript_format.schema import Transcript
+from staf.format.schema import Transcript
 
 
 def speaker_labels_by_id(transcript: Transcript) -> dict[str, str]:

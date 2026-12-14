@@ -1,7 +1,7 @@
 import pytest
+from staf import parse_staf_content
 
-from mmt.transcript_format.normalize import apply_mention_spans, speaker_turn_batches
-from mmt.transcript_format.schema import parse_mmt_content
+from mmt.transcripts.ner import apply_mention_spans, speaker_turn_batches
 
 
 def content_with_words(words, *, segments=None, speaker_ids=None):
@@ -95,7 +95,7 @@ def test_same_speaker_segments_form_one_batch():
     assert content['segments'][1]['words'][0]['mentionId'] == mention_id
     assert content['segments'][0]['words'][0]['mentionId'] is None
     assert content['segments'][1]['words'][1]['mentionId'] is None
-    parse_mmt_content(content)  # does not raise
+    parse_staf_content(content)  # does not raise
 
 
 def test_speaker_change_starts_a_new_batch():
@@ -114,7 +114,7 @@ def test_speaker_change_starts_a_new_batch():
     first = content['segments'][0]['words'][0]['mentionId']
     second = content['segments'][1]['words'][0]['mentionId']
     assert first != second
-    parse_mmt_content(content)  # does not raise
+    parse_staf_content(content)  # does not raise
 
 
 def test_non_consecutive_same_speaker_does_not_merge():
@@ -143,7 +143,7 @@ def test_speakerless_transcript_is_one_whole_transcript_batch():
     assert len(content['mentions']) == 1
     mention_ids = {segment['words'][0]['mentionId'] for segment in content['segments']}
     assert len(mention_ids) == 1
-    parse_mmt_content(content)  # does not raise
+    parse_staf_content(content)  # does not raise
 
 
 def test_real_scores_are_stored_per_mention():
@@ -159,7 +159,7 @@ def test_result_validates_as_mmt():
         content_with_words([word('wrd_1'), word('wrd_2')]),
         [[span(0, 2, 'DATE', 0.91)]],
     )
-    parse_mmt_content(content)  # does not raise
+    parse_staf_content(content)  # does not raise
 
 
 def test_no_spans_yields_no_mentions():
@@ -209,4 +209,4 @@ def test_keeps_redactions_through_a_mention_rerun():
     assert content['segments'][0]['words'][0]['redactionId'] == 'red_1'
     assert content['segments'][0]['words'][1].get('redactionId') is None
     assert 'men_old' not in content['mentions']
-    parse_mmt_content(content)  # does not raise
+    parse_staf_content(content)  # does not raise

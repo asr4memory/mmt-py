@@ -23,6 +23,8 @@ from django.views.decorators.http import (
     require_http_methods,
     require_POST,
 )
+from staf import parse_staf_content
+from staf.format import schema
 
 from mmt.core.utils import filename_safe
 from mmt.export import (
@@ -44,8 +46,6 @@ from mmt.export.maxqda import export_to_maxqda
 from mmt.export.opendocument import text_document
 from mmt.export.rtf import export_to_rtf
 from mmt.export.txt import export_to_txt
-from mmt.transcript_format import schema
-from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.forms import (
     LayoutForm,
     TranscriptLabelForm,
@@ -148,7 +148,7 @@ def update_json(request: HttpRequest, pk: int) -> HttpResponse:
             return JsonResponse({'message': 'content is required.'}, status=400)
 
         try:
-            validated = parse_mmt_content(content)
+            validated = parse_staf_content(content)
         except pydantic.ValidationError as error:
             # One message per error, prefixed with the location in the document.
             messages = [
@@ -245,7 +245,7 @@ def _export(
     user = request.user
     transcript = get_object_or_404(Transcript, pk=pk, uploaded_file__project__user=user)
 
-    content = parse_mmt_content(transcript.content)
+    content = parse_staf_content(transcript.content)
 
     response = HttpResponse(export(content), content_type=content_type)
     response['Content-Disposition'] = (
@@ -272,7 +272,7 @@ def _export_document(
         Transcript, pk=pk, uploaded_file__project__user=request.user
     )
     document = build_document(
-        parse_mmt_content(transcript.content),
+        parse_staf_content(transcript.content),
         title=transcript.label,
         layout=form.selected_layout,
     )
@@ -446,7 +446,7 @@ def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
     )
     uploaded_file = transcript.uploaded_file
 
-    content = parse_mmt_content(transcript.content)
+    content = parse_staf_content(transcript.content)
 
     data = export_to_tei(
         content,
@@ -481,7 +481,7 @@ def export_pdf(request: HttpRequest, pk: int) -> HttpResponse:
     )
     uploaded_file = transcript.uploaded_file
 
-    content = parse_mmt_content(transcript.content)
+    content = parse_staf_content(transcript.content)
 
     metadata = [
         (gettext('Project'), uploaded_file.project.title),
@@ -520,7 +520,7 @@ def export_entities(request: HttpRequest, pk: int) -> HttpResponse:
         uploaded_file__project__user=user,
     )
 
-    content = parse_mmt_content(transcript.content)
+    content = parse_staf_content(transcript.content)
 
     data = export_to_entities(content, duration=transcript.uploaded_file.duration)
     response = HttpResponse(data, content_type='application/json')

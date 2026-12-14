@@ -2,10 +2,10 @@ import csv
 import io
 
 import pytest
+from staf import parse_staf_content
 
 from mmt.export import export_to_ohd, export_to_ohd_ods
 from mmt.export.tests.ods_cells import ods_rows
-from mmt.transcript_format.normalize import normalize_content
 
 
 def rows(transcript, *, pause_markers):
@@ -47,7 +47,7 @@ def transcript_of(export_content, *segments):
         }
         for segment_number, words in enumerate(segments)
     ]
-    return normalize_content(export_content)
+    return parse_staf_content(export_content)
 
 
 def texts(transcript):

@@ -1,7 +1,7 @@
 import pytest
+from staf import parse_staf_content
 
 from mmt.export.turns import speaker_turns
-from mmt.transcript_format.schema import parse_mmt_content
 
 
 @pytest.fixture
@@ -11,7 +11,7 @@ def one_speaker_twice(export_content):
     segment['speakerId'] = 's1'
     for word in segment['words']:
         word['speakerId'] = 's1'
-    return parse_mmt_content(export_content)
+    return parse_staf_content(export_content)
 
 
 def test_consecutive_segments_of_one_speaker_are_one_turn(one_speaker_twice):

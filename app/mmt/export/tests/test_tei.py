@@ -2,10 +2,10 @@ import datetime
 import xml.etree.ElementTree as ET
 
 import pytest
+from staf import parse_staf_content
 
 from mmt.export import export_to_tei
 from mmt.export.tei import TeiLayout
-from mmt.transcript_format.schema import parse_mmt_content
 
 TEI = '{http://www.tei-c.org/ns/1.0}'
 XML_ID = '{http://www.w3.org/XML/1998/namespace}id'
@@ -75,7 +75,7 @@ def test_the_language_is_declared(export_transcript):
 
 def test_a_null_language_omits_the_language_declarations(export_content):
     export_content['language'] = None
-    root = parsed(parse_mmt_content(export_content))
+    root = parsed(parse_staf_content(export_content))
 
     assert root.get(XML_LANG) is None
     assert root.find(f'.//{TEI}langUsage') is None
@@ -96,7 +96,7 @@ def test_no_speakers_omits_the_participant_list(export_content):
         segment['speakerId'] = None
         for word in segment['words']:
             word['speakerId'] = None
-    root = parsed(parse_mmt_content(export_content))
+    root = parsed(parse_staf_content(export_content))
 
     assert root.find(f'.//{TEI}particDesc') is None
 
@@ -128,7 +128,7 @@ def test_a_segment_not_starting_at_zero_still_has_the_origin(export_content):
     export_content['mentions'] = {}
     export_content['entities'] = {}
     export_content['redactions'] = {}
-    timeline = parsed(parse_mmt_content(export_content)).find(f'.//{TEI}timeline')
+    timeline = parsed(parse_staf_content(export_content)).find(f'.//{TEI}timeline')
 
     whens = timeline.findall(f'{TEI}when')
     assert [when.get(XML_ID) for when in whens] == ['t0', 't1', 't2']
@@ -151,7 +151,7 @@ def test_every_segment_is_an_utterance(export_transcript):
 def test_markup_characters_are_escaped_by_the_serialiser(export_content):
     export_content['speakers'][0]['name'] = 'A & <B>'
     export_content['segments'][0]['words'][0]['word'] = '<Hi>'
-    result = exported(parse_mmt_content(export_content))
+    result = exported(parse_staf_content(export_content))
 
     assert b'A &amp; &lt;B&gt;' in result
     root = ET.fromstring(result)
@@ -265,7 +265,7 @@ def test_a_redacted_run_is_one_word_at_the_start_of_the_run(export_transcript):
 
 def test_a_word_of_punctuation_only_is_a_punctuation_token(export_content):
     export_content['segments'][2]['words'][1]['word'] = '…'
-    root = words_root(parse_mmt_content(export_content))
+    root = words_root(parse_staf_content(export_content))
 
     assert tokens(root.findall(f'.//{TEI}annotationBlock')[2]) == [
         ('w', 'Aha'),
@@ -280,7 +280,7 @@ def test_a_pause_within_a_segment_is_between_its_words(export_content):
     words[2].update(start=3.5, end=3.7)
     words[3].update(start=3.8, end=3.9)
     words[4].update(start=4.0, end=4.2)
-    block = words_root(parse_mmt_content(export_content)).find(
+    block = words_root(parse_staf_content(export_content)).find(
         f'.//{TEI}annotationBlock'
     )
 
@@ -299,7 +299,7 @@ def test_a_pause_between_segments_is_in_the_body_between_the_blocks(
     export_content['segments'][2].update(start=start, end=start + 1.5)
     export_content['segments'][2]['words'][0].update(start=start, end=start + 0.7)
     export_content['segments'][2]['words'][1].update(start=start + 0.8, end=start + 1.5)
-    body = words_root(parse_mmt_content(export_content)).find(f'.//{TEI}body')
+    body = words_root(parse_staf_content(export_content)).find(f'.//{TEI}body')
 
     children = [child.tag.removeprefix(TEI) for child in body]
     if expected is None:

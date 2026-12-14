@@ -6,24 +6,18 @@ import requests
 from celery import shared_task
 from celery.result import AsyncResult
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from staf import from_whisper, parse_staf_content
 
 from mmt.celery import app as celery_app
-from mmt.transcript_format.normalize import (
-    apply_mention_spans,
-    normalize_content,
-    speaker_turn_batches,
-)
-from mmt.transcript_format.schema import parse_mmt_content
 from mmt.transcripts.models import (
     EntityExtractionJob,
     Transcript,
     TranscriptionJob,
 )
-from mmt.transcripts.validators import validate_whisper_input
+from mmt.transcripts.ner import apply_mention_spans, speaker_turn_batches
 from mmt.uploaded_files.tasks import ensure_transcript_editing_media
 
 logger = logging.getLogger(__name__)
@@ -62,7 +56,7 @@ def store_entities(results: list[list[dict]], job_id: int, content: dict) -> Non
     """Store the NER worker's spans as a new transcript."""
     try:
         merged = apply_mention_spans(content, results, speaker_turn_batches(content))
-        merged = parse_mmt_content(merged).model_dump()
+        merged = parse_staf_content(merged).model_dump()
     except pydantic.ValidationError as exc:
         EntityExtractionJob.objects.filter(pk=job_id).update(
             status=EntityExtractionJob.FAILED, error=f'ValidationError: {exc}'
@@ -237,19 +231,16 @@ def _poll_job(job: TranscriptionJob) -> None:
 def _ingest_result(job: TranscriptionJob, result: dict) -> None:
     """Store a finished transcription as a Transcript.
 
-    Takes the same path as a manual whisperX upload: lenient input validation,
-    then conversion to mmt content. The detected language is part of that
+    Takes the same path as a manual whisperX upload: from_whisper validates
+    the input and converts it to staf content. The detected language is part of that
     content, so no language is set here. This is also where the uploaded file
     gets its first transcript on the ASR path, so the editing media is
     requested here, as the transcript upload view does. Sets the job's fields;
     the caller saves the job.
     """
     try:
-        validate_whisper_input(result)
-        content = normalize_content(result).model_dump()
-    # validate_whisper_input raises Django's error, normalize_content
-    # Pydantic's.
-    except (ValidationError, pydantic.ValidationError) as exc:
+        content = from_whisper(result).model_dump()
+    except pydantic.ValidationError as exc:
         job.status = TranscriptionJob.FAILED
         job.error = f'{type(exc).__name__}: {exc}'
         return

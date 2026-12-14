@@ -1,6 +1,6 @@
 """The text an exporter writes for a word and for a segment."""
 
-from mmt.transcript_format.schema import Segment, Word
+from staf.format.schema import Segment, Word
 
 REDACTION_MARKER = '[redacted]'
 

@@ -2,9 +2,10 @@
 
 import json
 
+from staf.format.schema import Segment, Transcript, Word
+
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.words import segment_text, word_text
-from mmt.transcript_format.schema import Segment, Transcript, Word
 
 
 def export_to_whisperx(transcript: Transcript) -> bytes:

@@ -1,5 +1,6 @@
+from staf.format.schema import Segment, Word
+
 from mmt.export.words import segment_text
-from mmt.transcript_format.schema import Segment, Word
 
 
 def _segment(*words):

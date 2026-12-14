@@ -2,11 +2,11 @@ import re
 import zlib
 
 import pytest
+from staf import parse_staf_content
 
 from mmt.export import export_to_pdf
 from mmt.export.document import Layout
 from mmt.export.pdf import render_pdf_html
-from mmt.transcript_format.schema import parse_mmt_content
 
 ARGUMENTS = {
     'title': 'Interview mit Alice',
@@ -79,7 +79,7 @@ def test_the_segment_layout_shows_each_time_range(export_transcript):
 
 def test_the_document_language_is_the_transcript_language(export_content):
     export_content['language'] = 'en'
-    transcript = parse_mmt_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     html = render_pdf_html(transcript, **{**ARGUMENTS, 'metadata_language': 'de'})
 

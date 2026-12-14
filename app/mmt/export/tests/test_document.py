@@ -1,5 +1,6 @@
+from staf import parse_staf_content
+
 from mmt.export.document import Layout, Span, build_document
-from mmt.transcript_format.normalize import normalize_content
 
 
 def texts(document):
@@ -35,7 +36,7 @@ def test_segments_of_the_same_speaker_have_one_speaker_line(export_content):
     export_content['segments'][1]['speakerId'] = 's1'
     for word in export_content['segments'][1]['words']:
         word['speakerId'] = 's1'
-    transcript = normalize_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     document = build_document(transcript, title='T', layout=Layout.SEGMENTS)
 

@@ -8,11 +8,12 @@ are always written into the text as [Pause 2,3 s] markers.
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
+from staf.format.schema import Transcript
+
 from mmt.export.pauses import segment_texts
 from mmt.export.speakers import speaker_labels_by_id
 from mmt.export.timecode import hmmsst
 from mmt.export.turns import speaker_turns
-from mmt.transcript_format.schema import Transcript
 
 NO_SPEAKER = '[no speaker]'
 

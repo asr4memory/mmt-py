@@ -2019,55 +2019,6 @@ msgstr "RTF herunterladen"
 msgid "Download TXT"
 msgstr "TXT herunterladen"
 
-#: mmt/transcripts/validators.py:18
-msgid "The transcript must be a JSON object."
-msgstr "Das Transkript muss ein JSON-Objekt sein."
-
-#: mmt/transcripts/validators.py:23
-msgid "The transcript must contain a non-empty list of segments."
-msgstr "Das Transkript muss eine nicht-leere Liste von Segmenten enthalten."
-
-#: mmt/transcripts/validators.py:29
-#, python-format
-msgid "Segment %(segment)s must be a JSON object."
-msgstr "Segment %(segment)s muss ein JSON-Objekt sein."
-
-#: mmt/transcripts/validators.py:37
-#, python-format
-msgid "Segment %(segment)s must have numeric start and end timestamps."
-msgstr "Segment %(segment)s muss numerische Start- und End-Zeitstempel haben."
-
-#: mmt/transcripts/validators.py:44
-#, python-format
-msgid "Segment %(segment)s must contain a non-empty list of words."
-msgstr "Segment %(segment)s muss eine nicht-leere Liste von Wörtern enthalten."
-
-#: mmt/transcripts/validators.py:53
-#, python-format
-msgid "Word %(word)s in segment %(segment)s must be a JSON object."
-msgstr "Wort %(word)s in Segment %(segment)s muss ein JSON-Objekt sein."
-
-#: mmt/transcripts/validators.py:60
-#, python-format
-msgid "Word %(word)s in segment %(segment)s must have text."
-msgstr "Wort %(word)s in Segment %(segment)s muss einen Text haben."
-
-#: mmt/transcripts/validators.py:69
-#, python-format
-msgid ""
-"Word %(word)s in segment %(segment)s must have numeric start and end "
-"timestamps. Word-timestamped Whisper/WhisperX output is required."
-msgstr ""
-"Wort %(word)s in Segment %(segment)s muss numerische Start- und End-"
-"Zeitstempel haben. Es wird Whisper-/WhisperX-Ausgabe mit Wort-Zeitstempeln "
-"benötigt."
-
-#: mmt/transcripts/validators.py:79
-#, python-format
-msgid "Word %(word)s in segment %(segment)s must not start after it ends."
-msgstr ""
-"Wort %(word)s in Segment %(segment)s darf nicht nach seinem Ende beginnen."
-
 #: mmt/transcripts/views.py:180
 msgid "Enrichment started."
 msgstr "Anreicherung gestartet."
