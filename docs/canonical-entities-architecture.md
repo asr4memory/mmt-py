@@ -43,9 +43,7 @@ not unfinished work.
 ## Why the identity tier is in the file
 
 Entities live in `Transcript.content` next to speakers and mentions, not in a
-database table. The reason is the reason
-[`mmt-transcript-format.md`](mmt-transcript-format.md) gives for deferring a
-`Speaker` model: the scope of the data is one transcript, and one transcript is
+database table. The reason is the same as for deferring a `Speaker` model: the scope of the data is one transcript, and one transcript is
 one JSON document that the editor loads whole, edits whole and saves whole.
 
 A table would buy nothing at this scope and would cost the property that makes

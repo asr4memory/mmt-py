@@ -11,8 +11,8 @@ format.
 ## Position in the application
 
 The stored transcript is one JSON document in `Transcript.content`, in the
-mmt-transcript format described in
-[`mmt-transcript-format.md`](mmt-transcript-format.md). That document is the
+staf format described in
+[the staf repository](https://github.com/asr4memory/staf/blob/main/docs/format.md). That document is the
 authoritative record: it is what the editor reads and writes, and it is designed
 to hold more than any consumer needs, on the principle that data can always be
 dropped later and never recovered later.
@@ -221,7 +221,7 @@ back, and the only one that carries the redacted words.
 ## Segment text has exactly one definition
 
 A segment carries no `text` field, by a decision recorded in
-[`mmt-transcript-format.md`](mmt-transcript-format.md): a stored copy of the text
+[the staf format description](https://github.com/asr4memory/staf/blob/main/docs/format.md): a stored copy of the text
 goes stale as soon as a word is edited. Every format that needs a segment's text
 therefore derives it the same way, by joining the segment's words with a single
 space.
