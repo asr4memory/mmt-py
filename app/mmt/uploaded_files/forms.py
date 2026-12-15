@@ -4,7 +4,7 @@ import pydantic
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django_json_widget.widgets import JSONEditorWidget
-from staf import from_whisper
+from staf import from_whisper, parse_staf_content
 
 from mmt.transcripts.asr import AsrInfo
 from mmt.transcripts.models import WHISPERX_LANGUAGES, Transcript, TranscriptionJob
@@ -99,28 +99,36 @@ class TranscriptForm(forms.ModelForm):
                         _('The uploaded file is not valid JSON.'),
                     )
                 else:
-                    self._convert_whisper_input(cleaned_data, 'content_file')
+                    self._convert_content(cleaned_data, 'content_file')
         else:
             if cleaned_data.get('content') in (None, ''):
                 self.add_error('content', _('Please paste the transcript JSON.'))
             else:
-                self._convert_whisper_input(cleaned_data, 'content')
+                self._convert_content(cleaned_data, 'content')
 
         return cleaned_data
 
-    def _convert_whisper_input(self, cleaned_data: dict, field: str) -> None:
-        """Replace the Whisper input in cleaned_data with staf content, or add
-        each problem from_whisper finds as an error of field."""
+    def _convert_content(self, cleaned_data: dict, field: str) -> None:
+        """Replace the input in cleaned_data with validated staf content, or add
+        each problem found as an error of field.
+
+        Input that declares the staf format is read as staf, any other input as
+        Whisper or WhisperX output."""
+        content = cleaned_data['content']
+        is_staf = isinstance(content, dict) and content.get('format') == 'staf'
         try:
-            transcript = from_whisper(cleaned_data['content'])
+            transcript = (
+                parse_staf_content(content) if is_staf else from_whisper(content)
+            )
         except pydantic.ValidationError as error:
             self.add_error(
-                field,
-                [
-                    f'{".".join(str(part) for part in problem["loc"])}: '
-                    f'{problem["msg"]}'
-                    for problem in error.errors()
-                ],
+                field, [_problem_message(problem) for problem in error.errors()]
             )
         else:
             cleaned_data['content'] = transcript.model_dump()
+
+
+def _problem_message(problem) -> str:
+    """The message, prefixed with the location unless it concerns the whole document."""
+    location = '.'.join(str(part) for part in problem['loc'])
+    return f'{location}: {problem["msg"]}' if location else problem['msg']
