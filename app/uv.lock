@@ -1087,7 +1087,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = "~=1.2" },
     { name = "python-magic", specifier = ">=0.4.27" },
     { name = "sentry-sdk", specifier = "~=3.0" },
-    { name = "staf", extras = ["pdf"], specifier = "==0.2.1" },
+    { name = "staf", extras = ["pdf"], specifier = "==0.2.2" },
     { name = "weasyprint", specifier = ">=69.0" },
     { name = "whitenoise", specifier = "~=6.9" },
 ]
@@ -1724,15 +1724,15 @@ wheels = [
 
 [[package]]
 name = "staf"
-version = "0.2.1"
+version = "0.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jinja2" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cd/62/04c8a4578e754df02d6160a90cd1080d70a5531f2b1d4f1ce84f293d2e83/staf-0.2.1.tar.gz", hash = "sha256:4205929cf94d0aceff7a4574e33e2d565f51ada7996de1837b109fc074544689", size = 1122040, upload-time = "2026-12-14T11:57:10.329Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/11/4f00665c983712869f3b335438d11ed4a60d96f640320724ed6b36c29bae/staf-0.2.2.tar.gz", hash = "sha256:e02d53ade1948d3b326ac5e3ed80d8340e2cd0a6046199ff2afa80ae7fdfbcc4", size = 1123679, upload-time = "2026-12-15T07:46:18.207Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/14/17/f4835740bdb9d81ed7ccb8030ec557b6786d6654c59dde52d5b3ba9f6a38/staf-0.2.1-py3-none-any.whl", hash = "sha256:36a72778f7229677763314eba7428da6cbf2a42a46028be0d59c0bcde7f0268b", size = 1130758, upload-time = "2026-12-14T11:57:08.732Z" },
+    { url = "https://files.pythonhosted.org/packages/64/61/17f282f4e86f5bb34da70ccba2c2907cd6a3d33f43222aa92ef0d1e6e3de/staf-0.2.2-py3-none-any.whl", hash = "sha256:7d49d3dd58fbe9212a01294ed590cf91ff202473267c6182aa16b0bdba4ffa23", size = 1132735, upload-time = "2026-12-15T07:46:16.768Z" },
 ]
 
 [package.optional-dependencies]
