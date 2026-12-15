@@ -14,6 +14,7 @@ urlpatterns = [
     path('uploaded-files/', include('mmt.uploaded_files.urls')),
     path('tinymce/', include('tinymce.urls')),
     path('', core_views.welcome, name='welcome'),
+    path('health', core_views.health),
     path('sentry-debug/', core_views.trigger_error),
 ]
 
