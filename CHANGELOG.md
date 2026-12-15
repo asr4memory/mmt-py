@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.15]
+
+- The `staf` package is updated to 0.2.2
+- The transcript form imports JSON that declares `"format": "staf"` as a staf transcript and reports the errors in invalid staf content, instead of reading it as Whisper output
+- The Python and JavaScript dependencies of the app and the dependencies of the ASR and NER services are updated. The ASR service version is 0.6.4 and the NER service version is 0.7.7
+
 ## [2026.12.14]
 
 - The transcript format is named staf (Speech Transcript Annotation Format), and the backup export writes `"format": "staf"`. The migration `transcripts.0011_rename_format_to_staf` renames the format of the stored transcripts
