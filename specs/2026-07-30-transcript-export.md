@@ -531,7 +531,7 @@ be the odd one out.
 | WebVTT | `export-vtt` | `export_vtt` | `export_to_vtt` | `vtt` | `text/vtt; charset=utf-8` |
 | SubRip | `export-srt` | `export_srt` | `export_to_srt` | `srt` | `application/x-subrip; charset=utf-8` |
 | CSV | `export-csv` | `export_csv` | `export_to_csv` | `csv` | `text/csv; charset=utf-8` |
-| TEI | `export-tei` | `export_tei` | `export_to_tei` | `xml` | `application/tei+xml; charset=utf-8` |
+| TEI | `export-tei` | `export_tei` | `export_to_tei`, `export_to_iso_tei` for the layout `words` | `xml` | `application/tei+xml; charset=utf-8` |
 | PDF | `export-pdf` | `export_pdf` | `export_to_pdf` | `pdf` | `application/pdf` |
 
 That table is documentation of what the six call sites say. It is not read by

@@ -311,15 +311,18 @@ def test_maxqda_export_rejects_an_unknown_layout(client, alice, transcript):
 
 
 @pytest.mark.parametrize(
-    ('query', 'layout'), [('', 'segments'), ('?layout=words', 'words')]
+    ('query', 'exporter'),
+    [('', 'export_to_tei'), ('?layout=words', 'export_to_iso_tei')],
 )
-def test_tei_export_passes_the_layout(client, alice, transcript, query, layout):
+def test_tei_export_chooses_the_exporter_by_layout(
+    client, alice, transcript, query, exporter
+):
     client.force_login(alice)
 
-    with patch('mmt.transcripts.views.export_to_tei', return_value=b'<TEI/>') as export:
+    with patch(f'mmt.transcripts.views.{exporter}', return_value=b'<TEI/>') as export:
         client.get(f'/transcripts/{transcript.pk}/export/tei/{query}')
 
-    assert export.call_args.kwargs['layout'] == layout
+    export.assert_called_once()
 
 
 def test_tei_export_rejects_an_unknown_layout(client, alice, transcript):

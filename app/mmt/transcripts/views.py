@@ -27,6 +27,7 @@ from staf import parse_staf_content
 from staf.export import (
     export_to_csv,
     export_to_entities,
+    export_to_iso_tei,
     export_to_maxqda,
     export_to_ods,
     export_to_odt,
@@ -271,9 +272,7 @@ def _export_document(
         Transcript, pk=pk, uploaded_file__project__user=request.user
     )
     data = export(
-        parse_staf_content(transcript.content),
-        title=transcript.label,
-        layout=form.selected_layout,
+        parse_staf_content(transcript.content), layout=form.selected_layout
     )
 
     response = HttpResponse(data, content_type=content_type)
@@ -447,14 +446,14 @@ def export_tei(request: HttpRequest, pk: int) -> HttpResponse:
 
     content = parse_staf_content(transcript.content)
 
-    data = export_to_tei(
+    export = export_to_iso_tei if form.selected_layout == 'words' else export_to_tei
+    data = export(
         content,
         title=transcript.label,
         media_filename=uploaded_file.filename,
         media_type=uploaded_file.media_type,
         duration=uploaded_file.duration,
         export_date=timezone.localdate(),
-        layout=form.selected_layout,
         exported_by='the Media Management Tool',
     )
     response = HttpResponse(data, content_type='application/tei+xml; charset=utf-8')

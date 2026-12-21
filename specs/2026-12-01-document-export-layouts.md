@@ -39,7 +39,8 @@ The form field is `layout`. Its values and the content of each layout:
 - `[no speaker]` is written in English in every interface language, like
   `[redacted]`.
 - Text is `segment_text(segment, merge_redactions=True)`.
-- Every document starts with the transcript's label as its title.
+- The ODT, RTF and TXT documents have no title. The PDF starts with the
+  transcript's label as its title. (Changed 2026-12-22 with staf 0.3.0.)
 - The speaker name is bold and the time is italic, in every layout and format
   that has styles.
 - A gap is a paragraph margin, in TXT an empty line.
@@ -59,10 +60,9 @@ The form field is `layout`. Its values and the content of each layout:
 
 ### Format details
 
-- **TXT:** UTF-8 without a byte order mark, `\n` line endings. The title is
-  followed by an empty line.
+- **TXT:** UTF-8 without a byte order mark, `\n` line endings.
 - **ODT:** ODF 1.3, written with `text_document` in `opendocument.py`.
-  - `meta.xml` holds `dc:title` and `dc:language`.
+  - `meta.xml` holds `dc:language`.
   - The language is also set on the default paragraph style.
 - **RTF:**
   - One font, with `\b` and `\i` for the styles.
