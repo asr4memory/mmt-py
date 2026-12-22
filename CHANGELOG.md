@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.22]
+
+- The route `health` answers `GET` and `HEAD` requests with status 204 without querying the database, for external monitoring
+- The `staf` package is updated to 0.3.0
+- The Python and JavaScript dependencies of the app are updated
+
 ## [2026.12.15]
 
 - The `staf` package is updated to 0.2.2
